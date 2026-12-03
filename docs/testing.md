@@ -1,8 +1,10 @@
 # Playwright E2E testing plan
 
-**Status: planned, not yet implemented.** Vitest unit tests are the current automated safety net
-(see [smoke-checklist.md](./smoke-checklist.md) for manual verification). This document records the
-decisions for browser-level end-to-end coverage so it can be picked up later without
+**Status: planned, not yet implemented.** Vitest unit tests (covering `@dashvu/core`,
+`@dashvu/validators`, `@dashvu/api`, and both pure logic and component tests — jsdom +
+Testing Library — in `@dashvu/web`) are the current automated
+safety net (see [smoke-checklist.md](./smoke-checklist.md) for manual verification). This document
+records the decisions for browser-level end-to-end coverage so it can be picked up later without
 rediscovering them.
 
 ## Goal & scope

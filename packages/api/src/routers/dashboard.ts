@@ -16,7 +16,7 @@ import {
   type WidgetKind,
 } from "@dashvu/validators";
 
-import { resolveGroupForKind } from "../groups";
+import { resolveGroupForKind, resolveWidgetGroupIds } from "../groups";
 import { protectedProcedure, router } from "../trpc";
 
 function toWidget(row: {
@@ -338,36 +338,15 @@ export const dashboardRouter = router({
     }
 
     if (input.widgets.length > 0) {
-      const userId = ctx.session.user.id;
-      const rows = [];
-
-      for (const widget of input.widgets) {
-        let groupId = widget.groupId;
-        if (groupId) {
-          const [owned] = await db
-            .select({ id: widgetGroups.id })
-            .from(widgetGroups)
-            .where(
-              and(
-                eq(widgetGroups.id, groupId),
-                eq(widgetGroups.userId, userId),
-                eq(widgetGroups.kind, widget.kind)
-              )
-            )
-            .limit(1);
-          if (!owned) groupId = undefined;
-        }
-        if (!groupId) groupId = await resolveGroupForKind(userId, widget.kind, widget.instanceName);
-
-        rows.push({
-          id: widget.id,
-          dashboardId: dashboard.id,
-          groupId,
-          kind: widget.kind,
-          size: widget.size,
-          position: widget.position,
-        });
-      }
+      const groupIds = await resolveWidgetGroupIds(ctx.session.user.id, input.widgets);
+      const rows = input.widgets.map((widget) => ({
+        id: widget.id,
+        dashboardId: dashboard.id,
+        groupId: groupIds.get(widget.id)!,
+        kind: widget.kind,
+        size: widget.size,
+        position: widget.position,
+      }));
 
       await db
         .insert(widgets)

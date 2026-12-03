@@ -1,4 +1,4 @@
-export type ImageFilter = (image: ImageData, ...args: any[]) => ImageData;
+export type ImageFilter = (image: ImageData, param?: number) => ImageData;
 
 const index = (x: number, y: number, width: number) => (width * y + x) * 4;
 
@@ -96,7 +96,6 @@ const toGrayscale = (image: ImageData): ImageData => {
 
 export const passThrough = (image: ImageData) => image;
 export const grayscale = toGrayscale;
-export const particleRain = (image: ImageData) => image;
 
 export const invert = (image: ImageData) => {
   const data = image.data;
@@ -243,8 +242,6 @@ export const sobel = (image: ImageData) => {
   }
   return out;
 };
-
-export const test = (image: ImageData) => sobel(quantize(image, 4));
 
 export const noise = (image: ImageData, intensity: number = 25) => {
   const data = image.data;
@@ -758,8 +755,6 @@ export const gaussianBlur = (image: ImageData, radius: number = 1) => {
   return out;
 };
 
-export const filterArray: Array<(image: ImageData) => ImageData> = [grayscale, particleRain];
-
 export const filters: Record<string, ImageFilter> = {
   passThrough,
   grayscale,
@@ -790,7 +785,6 @@ export const filters: Record<string, ImageFilter> = {
   duotone,
   glitch,
   mirror,
-  test,
 };
 
 export type FilterGroup = "original" | "adjust" | "convert" | "stylize" | "blur" | "distort";

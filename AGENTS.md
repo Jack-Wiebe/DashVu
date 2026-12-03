@@ -66,7 +66,7 @@ Run a single app with a filter, e.g. `pnpm --filter @dashvu/web dev`.
 - **Turborepo Strict Mode is the default (v2):** only env vars declared in `turbo.json` (`env`/
   `globalEnv`) are passed to tasks in CI — undeclared vars are stripped. The app's vars (`AUTH_*`,
   `NEXTAUTH_*`, `DATABASE_URL`, `GOOGLE_CLIENT_*`, `SPOTIFY_CLIENT_*`, `DASHVU_USER_AGENT`) are declared
-  on the `build` and `dev` tasks. Add any new required var there too, or CI's `pnpm build` will fail env
+  on the `build`, `dev`, `lint`, and `typecheck` tasks. Add any new required var there too, or CI's `pnpm build` will fail env
   validation at page-data collection.
 - **Local OAuth must use `http://127.0.0.1:3000`**, not `localhost` — Spotify rejects `http://localhost`
   redirect URIs as insecure. Register `.../api/auth/callback/spotify` and `.../api/auth/callback/google`.
@@ -126,9 +126,11 @@ defaultSize }`); `Widget.tsx` resolves the component/icon from there. The `kind`
   (title), `settings` (jsonb), and any content. A `widget` row is only a **placement** on a dashboard
   (position/size + `groupId`, `ON DELETE CASCADE`). Settings are **per-instance** (no per-placement or
   global-per-kind settings); size/position stay per-placement. `saveLayout` resolves the owner's default
-  group per kind (`resolveGroupForKind` in `packages/api/src/groups.ts`, seeding the group name from the
-  client's `instanceName`) unless the client supplies a `groupId` it owns — so instances are reused/shared
-  across tabs by default. Instance management lives on `dashboard.listInstances`/`createInstance`/
+  group per kind — batched via `resolveWidgetGroupIds` in `packages/api/src/groups.ts` (one ownership
+  lookup + one defaults lookup per save; only kinds missing a default fall through to
+  `resolveGroupForKind`, which seeds the group name from the client's `instanceName`) — unless the
+  client supplies a `groupId` it owns, so instances are reused/shared across tabs by default. Instance
+  management lives on `dashboard.listInstances`/`createInstance`/
   `updateInstance`; `get` returns each widget's `title`/`settings` from its group. Instances (and their
   content) persist after the last placement is deleted.
 - Widgets that own **content** (not just config) get a dedicated table keyed to `widgetGroup.id` with
@@ -197,10 +199,13 @@ defaultSize }`); `Widget.tsx` resolves the component/icon from there. The `kind`
 ## Testing
 
 Unit tests use **Vitest**, colocated next to source (`src/**/*.test.ts`), in `@dashvu/core`,
-`@dashvu/validators`, and `@dashvu/api`. Run them with `pnpm test` (Turborepo task wired into
-`turbo.json` and CI). Import assertions explicitly from `vitest` (no globals). The `@dashvu/api`
-config (`packages/api/vitest.config.ts`) resolves the `react-server` condition so
-`import "server-only"` modules are testable. `apps/web` has no test runner yet.
+`@dashvu/validators`, `@dashvu/api`, and `@dashvu/web`. `@dashvu/web` also has component tests
+(`**/*.test.tsx`, jsdom + `@testing-library/react`); its `vitest.config.ts` sets
+`esbuild.jsx: "automatic"` because the shared tsconfig's `jsx: "preserve"` would otherwise leak
+into Vitest. Run them with `pnpm test` (Turborepo task wired into `turbo.json`
+and CI). Import assertions explicitly from `vitest` (no globals). The `@dashvu/api` config
+(`packages/api/vitest.config.ts`) resolves the `react-server` condition so
+`import "server-only"` modules are testable; `apps/web/vitest.config.ts` maps the `@/` alias.
 
 Manual verification uses the smoke checklist in [`docs/smoke-checklist.md`](docs/smoke-checklist.md).
 Playwright E2E is planned but not yet set up — see [`docs/testing.md`](docs/testing.md).
@@ -220,7 +225,7 @@ Playwright E2E is planned but not yet set up — see [`docs/testing.md`](docs/te
 
 - `DATABASE_URL` must be present at runtime for auth; the app builds without it (placeholder
   connection string + `force-dynamic` layout). Run `pnpm --filter @dashvu/db db:migrate` once configured.
-- Google Calendar uses `react-big-calendar` (month/week/day) + `moment`; the widget fetches events via
+- Google Calendar uses `react-big-calendar` (month/week/day) + `date-fns` (`dateFnsLocalizer`); the widget fetches events via
   `calendar.getEvents` and shows a reconnect prompt when `hasCalendar` is false. Enabling the Google
   Calendar API + consent-screen scope is a manual Cloud console step (see `.env.example`).
   `calendar.getEvents` fans out over the user's **entire calendar list** (`calendarList.list` with
@@ -244,8 +249,18 @@ Playwright E2E is planned but not yet set up — see [`docs/testing.md`](docs/te
   `calendar.getEvents` returns `{ events, tasksError }` (`tasksError` is `"disabled" | "scope" |
 "unknown" | null`) so the widget can show an inline hint (with a reconnect action for `scope`)
   instead of failing silently.
+- `pnpm build` (Next 15.5.27) intermittently fails with `Invariant: no direct app page entry found
+for /_not-found`: `app-paths-manifest.json` comes out with only some entries (`/page` +
+  `/api/trpc/[trpc]` observed both times) although all routes compiled. Not caused by app code —
+  hit across unrelated changes and clean builds (~2 in 11 observed); re-run the build, or
+  `rm -rf apps/web/.next` if it persists. `next@15.5.28/29` may contain a fix (not yet upgraded).
+- `cache.ts` / `ratelimit.ts` are per-instance in-memory; correct for a single server, decorative under
+  serverless/multi-instance. Swap to Redis/KV via the existing documented seams (`fetchCached`,
+  `rateLimit` signatures) once the deployment target is decided. See `docs/testing.md` for the E2E plan.
 - Phase 4 (in progress): user config now persists (`dashboard`/`widget`). Stage 1 shipped the widget
-  registry, `dashboard.saveLayout`, and an edit mode with add/remove/reorder + optimistic auto-save.
+  registry, `dashboard.saveLayout`, and an edit mode with add/remove/reorder + optimistic auto-save
+  (writes coalesce through the serial save queue in `lib/layout-save-queue.ts`; a failed save toasts
+  and reverts via `dashboard.get` invalidation).
   Stage 2 replaced reorder buttons with drag-and-drop via `@dnd-kit` (sortable, `rectSortingStrategy`,
   handle-only drag + kept up/down buttons as fallback). Stage 3 added multiple dashboards (tabs) with
   DB-persisted active tab (`dashboard.bootstrap`/`list`/`get`/`create`/`rename`/`remove`/`reorder`/
@@ -493,22 +508,25 @@ stepper, and per-pack shuffle.
 Acceptance: disabled packs are hidden and not fetched; order and count persist per instance; shuffle
 changes only the requested pack; a failing API does not blank the whole widget; links open correctly.
 
-### Phase 5 — Calendar day agenda
+### Phase 5 — Calendar day agenda (completed)
 
-Files: `apps/web/src/components/widgets/CalendarViews.tsx`,
-`apps/web/src/components/widgets/CalendarWidget.tsx`.
+Files: `apps/web/src/components/widgets/CalendarViews.tsx`, `CalendarAgenda.tsx` (two-pane dialog),
+`calendar-format.ts` (shared `CalendarEvent` type + formatters), `CalendarWidget.tsx`.
 
-- Intercept `+N more` / `onShowMore` in month view.
-- Open a custom day agenda modal styled like the event details modal.
-- List all events for the day using the same detail information.
-- Clicking an event expands its details inline within the agenda.
-- Keep existing event-click details for non-agenda clicks.
-- Keep tasks/event links working.
-- Use a centered scrollable modal on mobile for now.
-
-Acceptance: `+N more` opens the day agenda, not the default popup; agenda shows all events for the
-day; inline expansion matches the detail modal content; week/day views are unchanged; Esc/overlay
-close the agenda; task links still say "Open in Google Tasks."
+- Intercept `+N more` with rbc's recipe: `popup={false}` + `doShowMoreDrillDown={false}` +
+  `onShowMore={(events, date) => …}` — the white popover never renders; rbc hands over the day's
+  full event list.
+- Centered agenda dialog styled identically to the event details modal; rows show title + a
+  time-only line (`formatAgendaTime`: a side's date appears only when it leaves the agenda day) and
+  are ordered by `sortDayEvents`.
+- Selecting a row **swaps** the dialog to the detail pane (chosen over inline expansion) with a
+  **Back** button top-left and **‹/›** prev/next stepping through the day's events (disabled at the
+  ends); ✕ closes the whole dialog.
+- Non-agenda event clicks keep the existing detail modal; tasks/event links unchanged
+  ("Open in Google Tasks").
+- Esc/overlay step back one level (detail → list → dismiss).
+- Week/day all-day `+N` links share the same path (they previously opened the same popover).
+- Covered by `calendar-format.test.ts` + `CalendarAgenda.test.tsx`.
 
 ### Cross-cutting work
 

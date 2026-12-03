@@ -1,0 +1,1 @@
+ALTER TABLE "widget" ALTER COLUMN "size" SET DEFAULT '1w1h';

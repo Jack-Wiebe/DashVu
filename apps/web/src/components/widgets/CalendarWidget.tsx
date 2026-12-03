@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import type { WidgetComponentProps } from "@/types/widget";
 
 import { Button } from "../ui/Button";
-import type { CalendarEvent } from "./CalendarViews";
+import type { CalendarEvent } from "./calendar-format";
 
 const CalendarViews = dynamic(() => import("./CalendarViews"), {
   ssr: false,

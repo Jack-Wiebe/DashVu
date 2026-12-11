@@ -321,6 +321,8 @@ const MapWidget: React.FC<WidgetComponentProps> = ({
   const viewportRef = useRef<GeoPoint | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
   const editingIdRef = useRef<string | null>(null);
   editingIdRef.current = editingId;
   const pickModeRef = useRef(false);
@@ -330,8 +332,7 @@ const MapWidget: React.FC<WidgetComponentProps> = ({
 
   const signature = useMemo(() => JSON.stringify(settings ?? {}), [settings]);
   useEffect(() => {
-    setState(readSettings(settings));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setState(readSettings(settingsRef.current));
   }, [signature]);
 
   useEffect(() => {
@@ -645,8 +646,7 @@ const MapWidget: React.FC<WidgetComponentProps> = ({
     importFavourites.mutate({
       locations: state.favourites.map(({ label, lat, lon }) => ({ label, lat, lon })),
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, state.favourites]);
+  }, [mounted, state.favourites, importFavourites]);
 
   useEffect(() => {
     if (!mounted || autoLocationRef.current || state.points.length > 0) return;
@@ -700,8 +700,16 @@ const MapWidget: React.FC<WidgetComponentProps> = ({
         { timeout: 10000, maximumAge: 300_000 }
       );
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, state.points.length, userStateQuery.isLoading, userStateQuery.data]);
+  }, [
+    mounted,
+    state.points.length,
+    userStateQuery.isLoading,
+    userStateQuery.data,
+    applyLocation,
+    persistLastKnown,
+    updateUserState,
+    reversePlace,
+  ]);
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;

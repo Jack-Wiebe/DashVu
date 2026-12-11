@@ -130,7 +130,7 @@ export const widgets = pgTable("widget", {
     .references(() => widgetGroups.id, { onDelete: "cascade" }),
   kind: text("kind").notNull(),
   position: integer("position").notNull().default(0),
-  size: text("size").notNull().default("lg:col-span-1"),
+  size: text("size").notNull().default("1w1h"),
   createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
 });
 

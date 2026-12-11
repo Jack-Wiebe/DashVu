@@ -8,10 +8,14 @@ DashVu web application and its shared packages.
 ## Features
 
 - Sign in with Google and/or Spotify (Auth.js v5, database sessions).
-- Per-user dashboard layout persisted in Postgres (Neon + Drizzle): edit mode with add/remove,
-  drag-and-drop reorder, and resize.
-- Widgets: Spotify player (playback controls + playlist switcher), Google Calendar, and an image
-  Gallery.
+- Multiple dashboards (tabs) with per-user layout persisted in Postgres (Neon + Drizzle): edit mode
+  with add/remove, drag-and-drop reorder, and resize.
+- Widgets: Spotify player (playback controls, playlist switcher, device selector), Google Calendar
+  (month/week/day views + day agenda), image Gallery with canvas filters, Weather, Fun Pack,
+  Planner, Generative Art, News, Discover, Dictionary, Map (route planning, saved locations), and
+  Calculator.
+- Widget instances are shared across dashboards: name, settings, and content live on the instance,
+  while placement lives per dashboard.
 - Integrations run server-side via tRPC — no OAuth tokens reach the browser.
 
 ## Tech stack
@@ -21,7 +25,8 @@ Drizzle · tRPC v11 + TanStack Query · Turborepo.
 
 ## Requirements
 
-- Node.js >= 20
+- Node.js `^22.22.2 || ^24.15.0 || >=26.0.0` (24 LTS recommended — matches `engines` in
+  `package.json`; the test stack, vitest 5 + jsdom 31, does not run on Node 20)
 - pnpm (via `corepack enable`; the repo pins `pnpm@12.4.2`)
 
 ## Getting started
@@ -49,23 +54,28 @@ must use `http://127.0.0.1:3000` (Spotify rejects `http://localhost`).
 
 ## Scripts
 
-| Command          | Description                     |
-| ---------------- | ------------------------------- |
-| `pnpm dev`       | Start `apps/web` in development |
-| `pnpm build`     | Build all packages (Turborepo)  |
-| `pnpm lint`      | Run ESLint across the workspace |
-| `pnpm typecheck` | Type-check across the workspace |
-| `pnpm format`    | Format with Prettier            |
+| Command             | Description                     |
+| ------------------- | ------------------------------- |
+| `pnpm dev`          | Start `apps/web` in development |
+| `pnpm build`        | Build all packages (Turborepo)  |
+| `pnpm lint`         | Run ESLint across the workspace |
+| `pnpm typecheck`    | Type-check across the workspace |
+| `pnpm test`         | Run Vitest suites (Turborepo)   |
+| `pnpm format`       | Format with Prettier            |
+| `pnpm format:check` | Check formatting only           |
 
 ## Status
 
-Active development (Phase 4): user configuration persists per account. Upcoming work includes layout
-export/import and per-widget settings panels. See [`AGENTS.md`](./AGENTS.md) for the detailed roadmap.
+Active development. Shipped: the Phase 2 map UX and the calendar day agenda; this branch is a
+quality-hardening pass (unit test coverage, save queue, error boundaries, perf cleanups). Next up:
+Phase 3 (gallery storage). See [`AGENTS.md`](./AGENTS.md) for the detailed roadmap.
 
 ## Documentation
 
 - [`AGENTS.md`](./AGENTS.md) — contributor and AI-agent guide (conventions, security rules, roadmap).
 - [`CLAUDE.md`](./CLAUDE.md) — quick reference for Claude Code.
+- [`docs/testing.md`](./docs/testing.md) — Playwright E2E plan (planned, not yet implemented).
+- [`docs/map.md`](./docs/map.md) — map widget working notes and known issues.
 
 ## License
 

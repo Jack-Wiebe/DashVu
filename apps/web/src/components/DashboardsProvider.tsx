@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import type { inferRouterOutputs } from "@trpc/server";
 import { arrayMove } from "@dnd-kit/sortable";
 import type { DragEndEvent } from "@dnd-kit/core";
@@ -8,6 +8,7 @@ import type { AppRouter } from "@dashvu/api";
 import type { WidgetKind, WidgetSize } from "@dashvu/validators";
 
 import { useToast } from "@/hooks/use-toast";
+import { createSaveQueue } from "@/lib/layout-save-queue";
 import { trpc } from "@/lib/trpc/client";
 import { createWidget } from "@/lib/widget-registry";
 
@@ -132,17 +133,20 @@ export function DashboardsProvider({
   const widgets = activeQuery.data?.widgets ?? [];
   const active = activeQuery.data ?? null;
 
+  const queueRef = useRef(createSaveQueue());
+
   const persist = (next: DashboardWidget[]) => {
     if (!activeId) return Promise.resolve();
+    const dashboardId = activeId;
     const normalized = next.map((widget, index) => ({ ...widget, position: index }));
 
-    utils.dashboard.get.setData({ id: activeId }, (prev) =>
+    utils.dashboard.get.setData({ id: dashboardId }, (prev) =>
       prev ? { ...prev, widgets: normalized as ActiveDashboard["widgets"] } : prev
     );
 
-    const promise = saveLayout
-      .mutateAsync({
-        dashboardId: activeId,
+    const promise = queueRef.current.enqueue(dashboardId, async () => {
+      const result = await saveLayout.mutateAsync({
+        dashboardId,
         widgets: normalized.map((widget) => ({
           id: widget.id,
           kind: widget.kind,
@@ -151,29 +155,28 @@ export function DashboardsProvider({
           groupId: widget.groupId,
           instanceName: widget.groupId ? undefined : widget.title,
         })),
-      })
-      .then((result) => {
-        const resolved = new Map(result.widgets.map((widget) => [widget.id, widget]));
-        utils.dashboard.get.setData({ id: activeId }, (prev) => {
-          if (!prev) return prev;
-          return {
-            ...prev,
-            widgets: prev.widgets.map((widget) => {
-              const server = resolved.get(widget.id);
-              if (!server) return widget;
-              if (!widget.groupId) {
-                return {
-                  ...widget,
-                  groupId: server.groupId,
-                  title: server.title,
-                  settings: server.settings,
-                };
-              }
-              return { ...widget, groupId: server.groupId };
-            }) as ActiveDashboard["widgets"],
-          };
-        });
       });
+      const resolved = new Map(result.widgets.map((widget) => [widget.id, widget]));
+      utils.dashboard.get.setData({ id: dashboardId }, (prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          widgets: prev.widgets.map((widget) => {
+            const server = resolved.get(widget.id);
+            if (!server) return widget;
+            if (!widget.groupId) {
+              return {
+                ...widget,
+                groupId: server.groupId,
+                title: server.title,
+                settings: server.settings,
+              };
+            }
+            return { ...widget, groupId: server.groupId };
+          }) as ActiveDashboard["widgets"],
+        };
+      });
+    });
     promise.catch(() => undefined);
     return promise;
   };

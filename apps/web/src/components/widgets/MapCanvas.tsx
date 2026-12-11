@@ -8,6 +8,8 @@ import type { GeoPoint } from "@dashvu/core";
 
 import { cn } from "@/lib/utils";
 
+type LeafletHost = HTMLElement & { _leaflet_id?: number };
+
 const DEFAULT_CENTER: [number, number] = [51.5074, -0.1278];
 
 export interface MapMarker extends GeoPoint {
@@ -84,10 +86,10 @@ const MapCanvas = ({
     setTilesLoaded(false);
     setTilesError(false);
     tilesLoadedRef.current = false;
-    const anyContainer = container as any;
-    if (anyContainer._leaflet_id) {
+    const host = container as LeafletHost;
+    if (host._leaflet_id) {
       try {
-        delete anyContainer._leaflet_id;
+        delete host._leaflet_id;
       } catch {}
     }
 
@@ -97,7 +99,9 @@ const MapCanvas = ({
       zoom: focus ? 12 : 4,
       scrollWheelZoom: false,
       attributionControl: false,
+      zoomControl: false,
     });
+    L.control.zoom({ position: "bottomleft" }).addTo(map);
 
     const tileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
@@ -160,9 +164,9 @@ const MapCanvas = ({
       polylineLayerRef.current = null;
       tileLayerRef.current = null;
       tilesLoadedRef.current = false;
-      if ((container as any)._leaflet_id) {
+      if (host._leaflet_id) {
         try {
-          delete (container as any)._leaflet_id;
+          delete host._leaflet_id;
         } catch {}
       }
     };

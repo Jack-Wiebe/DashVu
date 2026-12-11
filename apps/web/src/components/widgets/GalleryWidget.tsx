@@ -49,7 +49,7 @@ const GalleryWidget: React.FC<WidgetComponentProps> = ({ className }) => {
     }
     const copy = new ImageData(new Uint8ClampedArray(src.data), canvas.width, canvas.height);
     const id = selectedFilterId;
-    const filter = (filters as Record<string, (img: ImageData, param?: number) => ImageData>)[id];
+    const filter = filters[id];
     let out: ImageData = copy;
     if (filter) {
       const param = filterParam ?? getFilterDefaultParam(id);

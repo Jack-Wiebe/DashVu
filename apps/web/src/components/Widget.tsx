@@ -3,6 +3,7 @@ import React from "react";
 import { cn } from "@/lib/utils";
 import { WIDGET_REGISTRY, widgetSizeClasses } from "@/lib/widget-registry";
 import type { WidgetConfig } from "@/types/widget";
+import WidgetBoundary from "./WidgetBoundary";
 
 const Widget: React.FC<{
   config: WidgetConfig;
@@ -38,7 +39,7 @@ const Widget: React.FC<{
       ref={innerRef}
       style={style}
       className={cn(
-        "relative flex flex-col rounded-md border border-border p-4",
+        "relative isolate flex flex-col rounded-md border border-border p-4",
         widgetSizeClasses(config.size)
       )}
     >
@@ -55,14 +56,16 @@ const Widget: React.FC<{
             <div className="min-h-0 flex-1 animate-pulse rounded bg-muted/60" />
           </div>
         ) : (
-          <Type
-            widgetId={config.id}
-            className="h-full"
-            size={config.size}
-            settings={config.settings}
-            onSettingsChange={onSettingsChange}
-            index={index}
-          />
+          <WidgetBoundary>
+            <Type
+              widgetId={config.id}
+              className="h-full"
+              size={config.size}
+              settings={config.settings}
+              onSettingsChange={onSettingsChange}
+              index={index}
+            />
+          </WidgetBoundary>
         )}
       </div>
       {resizeHandle}

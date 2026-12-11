@@ -17,9 +17,32 @@
       ]
     },
     "lint": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "env": [
+        "AUTH_*",
+        "NEXTAUTH_*",
+        "DATABASE_URL",
+        "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET",
+        "SPOTIFY_CLIENT_ID",
+        "SPOTIFY_CLIENT_SECRET",
+        "DASHVU_USER_AGENT"
+      ]
     },
     "typecheck": {
+      "dependsOn": ["^build"],
+      "env": [
+        "AUTH_*",
+        "NEXTAUTH_*",
+        "DATABASE_URL",
+        "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET",
+        "SPOTIFY_CLIENT_ID",
+        "SPOTIFY_CLIENT_SECRET",
+        "DASHVU_USER_AGENT"
+      ]
+    },
+    "test": {
       "dependsOn": ["^build"]
     },
     "dev": {

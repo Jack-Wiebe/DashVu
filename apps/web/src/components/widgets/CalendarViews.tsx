@@ -1,28 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Calendar, momentLocalizer, Views } from "react-big-calendar";
+import { Calendar, dateFnsLocalizer, Views } from "react-big-calendar";
 import type { View } from "react-big-calendar";
-import moment from "moment";
+import { format, getDay, parse, startOfWeek } from "date-fns";
+import { enUS } from "date-fns/locale";
 import { ExternalLink, MapPin, X } from "lucide-react";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 
 import { cn } from "@/lib/utils";
 
-const localizer = momentLocalizer(moment);
+import CalendarAgenda from "./CalendarAgenda";
+import { formatWhen, sortDayEvents, type CalendarEvent } from "./calendar-format";
 
-export interface CalendarEvent {
-  id: string;
-  title: string;
-  start: Date;
-  end: Date;
-  allDay?: boolean;
-  location?: string;
-  htmlLink?: string;
-  eventType?: string;
-  color?: string | null;
-  foregroundColor?: string | null;
-}
+const localizer = dateFnsLocalizer({
+  format,
+  parse,
+  startOfWeek,
+  getDay,
+  locales: { "en-US": enUS },
+});
 
 interface CalendarViewsProps {
   events: CalendarEvent[];
@@ -31,18 +28,6 @@ interface CalendarViewsProps {
   onView: (view: View) => void;
   onNavigate: (date: Date) => void;
   className?: string;
-}
-
-function formatWhen(event: CalendarEvent) {
-  const start = moment(event.start);
-  const end = moment(event.end);
-
-  if (event.allDay) {
-    return `${start.format("ddd, MMM D")} · All day`;
-  }
-
-  const endFormat = start.isSame(end, "day") ? "h:mm A" : "ddd, MMM D · h:mm A";
-  return `${start.format("ddd, MMM D · h:mm A")} – ${end.format(endFormat)}`;
 }
 
 const CalendarViews = ({
@@ -54,6 +39,7 @@ const CalendarViews = ({
   className,
 }: CalendarViewsProps) => {
   const [selected, setSelected] = useState<CalendarEvent | null>(null);
+  const [agenda, setAgenda] = useState<{ date: Date; events: CalendarEvent[] } | null>(null);
 
   useEffect(() => {
     if (!selected) return;
@@ -68,12 +54,19 @@ const CalendarViews = ({
 
   const handleView = (next: View) => {
     setSelected(null);
+    setAgenda(null);
     onView(next);
   };
 
   const handleNavigate = (next: Date) => {
     setSelected(null);
+    setAgenda(null);
     onNavigate(next);
+  };
+
+  const handleShowMore = (dayEvents: CalendarEvent[], day: Date) => {
+    setSelected(null);
+    setAgenda({ date: day, events: sortDayEvents(dayEvents) });
   };
 
   const eventPropGetter = (event: object) => {
@@ -103,9 +96,15 @@ const CalendarViews = ({
         onNavigate={handleNavigate}
         onSelectEvent={(event: CalendarEvent) => setSelected(event)}
         eventPropGetter={eventPropGetter}
-        popup
+        popup={false}
+        doShowMoreDrillDown={false}
+        onShowMore={handleShowMore}
         style={{ height: "100%" }}
       />
+
+      {agenda ? (
+        <CalendarAgenda date={agenda.date} events={agenda.events} onClose={() => setAgenda(null)} />
+      ) : null}
 
       {selected ? (
         <div

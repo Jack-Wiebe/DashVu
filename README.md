@@ -25,7 +25,8 @@ Drizzle · tRPC v11 + TanStack Query · Turborepo.
 
 ## Requirements
 
-- Node.js >= 20
+- Node.js `^22.22.2 || ^24.15.0 || >=26.0.0` (24 LTS recommended — matches `engines` in
+  `package.json`; the test stack, vitest 5 + jsdom 31, does not run on Node 20)
 - pnpm (via `corepack enable`; the repo pins `pnpm@12.4.2`)
 
 ## Getting started

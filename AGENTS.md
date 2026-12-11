@@ -257,6 +257,8 @@ for /_not-found`: `app-paths-manifest.json` comes out with only some entries (`/
 - `cache.ts` / `ratelimit.ts` are per-instance in-memory; correct for a single server, decorative under
   serverless/multi-instance. Swap to Redis/KV via the existing documented seams (`fetchCached`,
   `rateLimit` signatures) once the deployment target is decided. See `docs/testing.md` for the E2E plan.
+- Backlog: split `MapWidget.tsx` (~1,218 lines) into hooks and subcomponents (target layout sketched
+  in the quality plan). Its prerequisite — the `exhaustive-deps` cleanup — is already done.
 - Phase 4 (in progress): user config now persists (`dashboard`/`widget`). Stage 1 shipped the widget
   registry, `dashboard.saveLayout`, and an edit mode with add/remove/reorder + optimistic auto-save
   (writes coalesce through the serial save queue in `lib/layout-save-queue.ts`; a failed save toasts

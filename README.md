@@ -12,8 +12,9 @@ DashVu web application and its shared packages.
   with add/remove, drag-and-drop reorder, and resize.
 - Widgets: Spotify player (playback controls, playlist switcher, device selector), Google Calendar
   (month/week/day views + day agenda), image Gallery with canvas filters, Weather, Fun Pack,
-  Planner, Generative Art, News, Discover, Dictionary, Map (route planning, saved locations), and
-  Calculator.
+  Planner, Generative Art, News, Discover, Dictionary, Map (route planning, saved locations),
+  Calculator, and Play widgets (daily word game, trivia, typing test, mini nonogram, decision
+  wheel).
 - Widget instances are shared across dashboards: name, settings, and content live on the instance,
   while placement lives per dashboard.
 - Integrations run server-side via tRPC — no OAuth tokens reach the browser.

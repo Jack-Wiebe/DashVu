@@ -85,6 +85,27 @@
       "when": 1796154761815,
       "tag": "0011_swift_the_anarchist",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797041229520,
+      "tag": "0012_sleepy_wallow",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797357483274,
+      "tag": "0013_lumpy_mole_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797357487631,
+      "tag": "0014_military_patriot",
+      "breakpoints": true
     }
   ]
 }

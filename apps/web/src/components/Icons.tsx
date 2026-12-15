@@ -13,6 +13,11 @@ import {
   BookA,
   Map,
   Calculator,
+  SpellCheck,
+  CircleHelp,
+  Keyboard,
+  Grid3x3,
+  Disc,
 } from "lucide-react";
 
 export const Icons = {
@@ -49,5 +54,10 @@ export const Icons = {
   discover: (props: LucideProps) => <Telescope {...props} />,
   dictionary: (props: LucideProps) => <BookA {...props} />,
   map: (props: LucideProps) => <Map {...props} />,
+  wordGame: (props: LucideProps) => <SpellCheck {...props} />,
+  trivia: (props: LucideProps) => <CircleHelp {...props} />,
+  typingTest: (props: LucideProps) => <Keyboard {...props} />,
+  nonogram: (props: LucideProps) => <Grid3x3 {...props} />,
+  decisionWheel: (props: LucideProps) => <Disc {...props} />,
   calculator: (props: LucideProps) => <Calculator {...props} />,
 };

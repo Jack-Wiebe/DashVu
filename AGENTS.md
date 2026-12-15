@@ -90,7 +90,8 @@ Run a single app with a filter, e.g. `pnpm --filter @dashvu/web dev`.
 - New widgets follow the `WidgetConfig` contract in `apps/web/src/types/widget.ts` and render through
   `apps/web/src/components/Widget.tsx`. Every widget **must** be registered in
   `apps/web/src/lib/widget-registry.ts` (`WIDGET_REGISTRY`: kind → `{ Type, Icon, defaultTitle,
-defaultSize }`); `Widget.tsx` resolves the component/icon from there. The `kind` enum lives in
+defaultSize, group }`); `Type` is a lazy-loaded chunk and `Widget.tsx` resolves the
+  component/icon from there. The `kind` enum lives in
   `@dashvu/validators` (`widgetKindSchema`). Widget `size` is a **grid token** (`WxH`, e.g. `1w1h`,
   `2w1h`, `2w2h`, `1w3h`; `widgetSizeSchema` allows width 1-3, height 1-6), mapped to Tailwind
   col/row-span classes by `widgetSizeClasses` — never store raw Tailwind class strings in the DB
@@ -280,6 +281,25 @@ for /_not-found`: `app-paths-manifest.json` comes out with only some entries (`/
 This roadmap captures the decisions made for the next DashVu phases. It supersedes the
 "Phase 4 (in progress)" note above for upcoming work. Implement one phase at a time and keep the
 app runnable after each change.
+
+### Content expansion (active — supersedes Phase 3 as next priority)
+
+Cloud storage (Phase 3 below) is deferred; the active plan is content expansion: 20 new widgets plus
+a cross-widget transfer framework, shipped in batches with merges every 2–3 widgets. Key decisions:
+
+- **Lazy widget registry**: every entry's `Type` is a `React.lazy` chunk with a Suspense skeleton in
+  `Widget.tsx`, so first load only includes widgets on the current dashboard. Every entry also
+  carries a `group` (drives the grouped/searchable Add-widget picker).
+- **Batch 1 (shipped) — Play arcade**: `wordGame`, `trivia`, `typingTest`, `nonogram`,
+  `decisionWheel`. Pure engines live in `@dashvu/core` (`word-game.ts`, `typing-test.ts`,
+  `nonogram.ts`, `trivia.ts`, `daily-seed.ts`); per-user progress lives in `gameRecord`
+  (`userId`+`game`+`key` unique) through the `game` router; "today" is the client-local date key
+  (`localDateKey`). Trivia questions come from Open Trivia DB via the `trivia` router (10-minute
+  cache + rate limit; `fresh` bypasses the cache for practice sets).
+- **Remaining batches**: productivity widgets + opt-in transfer framework (Send-to menu) → Feeds
+  rework (kind `news` relabelled, no data migration; read-later, Wikipedia featured) → live data
+  (shared per-user location service) → art (daily art/APOD/moon/year; Palette: allowlisted image
+  proxy for cross-origin bytes + client-side k-means, stores palette + source label only).
 
 ### Locked decisions
 

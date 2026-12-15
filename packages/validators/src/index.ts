@@ -15,6 +15,7 @@ export * from "./discover";
 export * from "./dictionary";
 export * from "./maps";
 export * from "./dashboard";
+export * from "./game";
 
 export const widgetKindSchema = z.enum([
   "spotify",
@@ -29,6 +30,11 @@ export const widgetKindSchema = z.enum([
   "dictionary",
   "map",
   "calculator",
+  "wordGame",
+  "trivia",
+  "typingTest",
+  "nonogram",
+  "decisionWheel",
 ]);
 
 export type WidgetKind = z.infer<typeof widgetKindSchema>;

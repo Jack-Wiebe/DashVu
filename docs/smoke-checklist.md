@@ -22,3 +22,21 @@ Commands used: `pnpm typecheck && pnpm lint && pnpm format:check` (T1), `pnpm te
 
 Steps in the quality-hardening plan append their targeted checks here (or reference them in the
 plan) when they land. Keep this file truthful: remove checks that no longer apply.
+
+## Content expansion — Batch 1 (Play arcade)
+
+1. **Add-widget picker**: opens grouped (Productivity / Play / Feeds / Data / Art / Tools / Media),
+   search filters by name, Esc closes it.
+2. **Daily Word**: type with the physical keyboard → letter colors are correct; unknown words are
+   rejected; reload restores the board and result; solving shows the share button (copies the emoji
+   grid); Hard mode rejects guesses that drop revealed letters; Practice mode uses a separate word
+   and never writes to the daily record; the stats panel shows streaks and the guess distribution.
+3. **Trivia**: the daily set loads; answering highlights correct/wrong; finishing records today's
+   score (reload shows "Today X/10"); Practice with a category fetches a fresh set ("New set").
+4. **Typing test**: 15/30/60s modes, live per-character coloring, result shows WPM/accuracy and the
+   personal best persists per duration.
+5. **Mini Nonogram**: clues render per row/column; filling the solution shows Solved and stays
+   solved after a reload.
+6. **Decision Wheel**: spins and lands on one of the options; adding/removing options persists.
+7. **Lazy loading**: the network tab only fetches widget chunks for widgets on the current
+   dashboard; adding a widget shows a skeleton, then content.

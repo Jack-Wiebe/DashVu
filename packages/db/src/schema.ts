@@ -188,3 +188,29 @@ export const savedLocations = pgTable(
   },
   (location) => [index("savedLocation_userId_idx").on(location.userId)]
 );
+
+/**
+ * Per-instance game progress and history. `key` is the game's natural
+ * identifier (a `YYYY-MM-DD` day for daily games, a duration for typing
+ * records), so the unique index makes result writes idempotent. Records
+ * belong to the widget instance (`groupId`), like other widget content.
+ */
+export const gameRecords = pgTable(
+  "gameRecord",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    groupId: text("groupId")
+      .notNull()
+      .references(() => widgetGroups.id, { onDelete: "cascade" }),
+    game: text("game").notNull(),
+    key: text("key").notNull(),
+    data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updatedAt", { mode: "date" }).notNull().defaultNow(),
+  },
+  (record) => [
+    uniqueIndex("gameRecord_group_game_key_idx").on(record.groupId, record.game, record.key),
+  ]
+);

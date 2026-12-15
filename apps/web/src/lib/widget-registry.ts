@@ -1,105 +1,185 @@
+import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 import type { WidgetKind, WidgetSize } from "@dashvu/validators";
+import type { LucideProps } from "lucide-react";
 import { parseWidgetSize } from "@dashvu/core";
 
 import { Icons } from "@/components/Icons";
-import CalendarWidget from "@/components/widgets/CalendarWidget";
-import CalculatorWidget from "@/components/widgets/CalculatorWidget";
-import DictionaryWidget from "@/components/widgets/DictionaryWidget";
-import DiscoverWidget from "@/components/widgets/DiscoverWidget";
-import FunPackWidget from "@/components/widgets/FunPackWidget";
-import GenerativeArtWidget from "@/components/widgets/GenerativeArtWidget";
-import GalleryWidget from "@/components/widgets/GalleryWidget";
-import MapWidget from "@/components/widgets/MapWidget";
-import NewsWidget from "@/components/widgets/NewsWidget";
-import PlannerWidget from "@/components/widgets/PlannerWidget";
-import SpotifyWidget from "@/components/widgets/SpotifyWidget";
-import WeatherWidget from "@/components/widgets/WeatherWidget";
-import type { WidgetConfig, WidgetDefinition } from "@/types/widget";
+import type { WidgetComponentProps, WidgetConfig } from "@/types/widget";
 
-export const WIDGET_REGISTRY: Record<WidgetKind, WidgetDefinition> = {
+export type WidgetGroup = "media" | "productivity" | "play" | "feeds" | "data" | "art" | "tools";
+
+export const WIDGET_GROUPS: readonly WidgetGroup[] = [
+  "productivity",
+  "play",
+  "feeds",
+  "data",
+  "art",
+  "tools",
+  "media",
+];
+
+export const WIDGET_GROUP_LABELS: Record<WidgetGroup, string> = {
+  productivity: "Productivity",
+  play: "Play",
+  feeds: "Feeds & reading",
+  data: "Live data",
+  art: "Art & visual",
+  tools: "Tools",
+  media: "Media",
+};
+
+export type WidgetComponent =
+  ComponentType<WidgetComponentProps> | LazyExoticComponent<ComponentType<WidgetComponentProps>>;
+
+interface RegistryEntry {
+  kind: WidgetKind;
+  Type: WidgetComponent;
+  Icon?: ComponentType<LucideProps>;
+  defaultTitle: string;
+  defaultSize: WidgetSize;
+  group: WidgetGroup;
+}
+
+/**
+ * Widgets are code-split: each `Type` is a lazy chunk, so the first load only
+ * pulls the widgets on the current dashboard (plus the shared page bundle).
+ */
+export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
   spotify: {
     kind: "spotify",
-    Type: SpotifyWidget,
+    Type: lazy(() => import("@/components/widgets/SpotifyWidget")),
     Icon: Icons.spotify,
     defaultTitle: "Now Playing",
     defaultSize: "1w1h",
+    group: "media",
   },
   gallery: {
     kind: "gallery",
-    Type: GalleryWidget,
+    Type: lazy(() => import("@/components/widgets/GalleryWidget")),
     Icon: Icons.gallery,
     defaultTitle: "Gallery",
     defaultSize: "1w1h",
+    group: "art",
   },
   calendar: {
     kind: "calendar",
-    Type: CalendarWidget,
+    Type: lazy(() => import("@/components/widgets/CalendarWidget")),
     Icon: Icons.calendar,
     defaultTitle: "Calendar",
     defaultSize: "2w1h",
+    group: "productivity",
   },
   weather: {
     kind: "weather",
-    Type: WeatherWidget,
+    Type: lazy(() => import("@/components/widgets/WeatherWidget")),
     Icon: Icons.weather,
     defaultTitle: "Weather",
     defaultSize: "2w1h",
+    group: "data",
   },
   funPack: {
     kind: "funPack",
-    Type: FunPackWidget,
+    Type: lazy(() => import("@/components/widgets/FunPackWidget")),
     Icon: Icons.funPack,
     defaultTitle: "Daily Fun Pack",
     defaultSize: "2w1h",
+    group: "play",
   },
   planner: {
     kind: "planner",
-    Type: PlannerWidget,
+    Type: lazy(() => import("@/components/widgets/PlannerWidget")),
     Icon: Icons.planner,
     defaultTitle: "Planner",
     defaultSize: "2w1h",
+    group: "productivity",
   },
   canvas: {
     kind: "canvas",
-    Type: GenerativeArtWidget,
+    Type: lazy(() => import("@/components/widgets/GenerativeArtWidget")),
     Icon: Icons.canvas,
     defaultTitle: "Generative Art",
     defaultSize: "2w1h",
+    group: "art",
   },
   news: {
     kind: "news",
-    Type: NewsWidget,
+    Type: lazy(() => import("@/components/widgets/NewsWidget")),
     Icon: Icons.news,
     defaultTitle: "News Briefing",
     defaultSize: "2w1h",
+    group: "feeds",
   },
   discover: {
     kind: "discover",
-    Type: DiscoverWidget,
+    Type: lazy(() => import("@/components/widgets/DiscoverWidget")),
     Icon: Icons.discover,
     defaultTitle: "Discover",
     defaultSize: "2w1h",
+    group: "art",
   },
   dictionary: {
     kind: "dictionary",
-    Type: DictionaryWidget,
+    Type: lazy(() => import("@/components/widgets/DictionaryWidget")),
     Icon: Icons.dictionary,
     defaultTitle: "Dictionary",
     defaultSize: "2w1h",
+    group: "feeds",
   },
   map: {
     kind: "map",
-    Type: MapWidget,
+    Type: lazy(() => import("@/components/widgets/MapWidget")),
     Icon: Icons.map,
     defaultTitle: "Map",
     defaultSize: "2w1h",
+    group: "tools",
   },
   calculator: {
     kind: "calculator",
-    Type: CalculatorWidget,
+    Type: lazy(() => import("@/components/widgets/CalculatorWidget")),
     Icon: Icons.calculator,
     defaultTitle: "Calculator",
     defaultSize: "1w1h",
+    group: "tools",
+  },
+  wordGame: {
+    kind: "wordGame",
+    Type: lazy(() => import("@/components/widgets/WordGameWidget")),
+    Icon: Icons.wordGame,
+    defaultTitle: "Daily Word",
+    defaultSize: "2w2h",
+    group: "play",
+  },
+  trivia: {
+    kind: "trivia",
+    Type: lazy(() => import("@/components/widgets/TriviaWidget")),
+    Icon: Icons.trivia,
+    defaultTitle: "Trivia",
+    defaultSize: "2w2h",
+    group: "play",
+  },
+  typingTest: {
+    kind: "typingTest",
+    Type: lazy(() => import("@/components/widgets/TypingTestWidget")),
+    Icon: Icons.typingTest,
+    defaultTitle: "Typing Test",
+    defaultSize: "2w2h",
+    group: "play",
+  },
+  nonogram: {
+    kind: "nonogram",
+    Type: lazy(() => import("@/components/widgets/NonogramWidget")),
+    Icon: Icons.nonogram,
+    defaultTitle: "Mini Nonogram",
+    defaultSize: "1w2h",
+    group: "play",
+  },
+  decisionWheel: {
+    kind: "decisionWheel",
+    Type: lazy(() => import("@/components/widgets/DecisionWheelWidget")),
+    Icon: Icons.decisionWheel,
+    defaultTitle: "Decision Wheel",
+    defaultSize: "1w2h",
+    group: "play",
   },
 };
 

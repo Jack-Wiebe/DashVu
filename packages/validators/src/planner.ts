@@ -36,6 +36,20 @@ export const plannerItemUpdateSchema = z.object({
 
 export type PlannerItemUpdateInput = z.infer<typeof plannerItemUpdateSchema>;
 
+export const plannerItemsCreateManySchema = z.object({
+  widgetId: z.string().min(1),
+  mode: plannerModeSchema,
+  texts: z.array(plannerItemTextSchema).min(1).max(50),
+});
+
+export type PlannerItemsCreateManyInput = z.infer<typeof plannerItemsCreateManySchema>;
+
+export const plannerItemsRemoveManySchema = z.object({
+  ids: z.array(z.string().min(1)).min(1).max(50),
+});
+
+export type PlannerItemsRemoveManyInput = z.infer<typeof plannerItemsRemoveManySchema>;
+
 export const plannerItemRemoveSchema = z.object({
   id: z.string().min(1),
 });

@@ -45,6 +45,7 @@ const Widget: React.FC<{
     <section
       ref={innerRef}
       style={style}
+      data-widget-id={config.id}
       className={cn(
         "relative isolate flex flex-col rounded-md border border-border p-4",
         widgetSizeClasses(config.size)
@@ -63,6 +64,7 @@ const Widget: React.FC<{
           <WidgetBoundary>
             <React.Suspense fallback={<WidgetSkeleton />}>
               <Type
+                key={`${config.id}:${config.groupId ?? "pending"}`}
                 widgetId={config.id}
                 groupId={config.groupId}
                 className="h-full"

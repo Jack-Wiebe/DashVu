@@ -94,3 +94,33 @@ export {
   CONFETTI_COLORS,
 } from "./celebration";
 export type { WinBanner, ConfettiSpec } from "./celebration";
+export {
+  EMPTY_NOTE_DOC,
+  textToDoc,
+  docToText,
+  extractListItems,
+  combineNoteDocs,
+  byteLengthOf,
+  slashQueryFromBlockText,
+  filterSlashCommands,
+} from "./notes";
+export type { NoteDoc, NoteDocNode, SlashCommandLike } from "./notes";
+export {
+  TRANSFER_LIMITS,
+  TRANSFER_RECEIVER_CAPABILITIES,
+  TRANSFER_KIND_LABELS,
+  truncateText,
+  resolveTransferTargets,
+  buildPlannerTodoTexts,
+  buildDictionaryNotePayload,
+  buildFunPackNotePayload,
+  buildNoteSectionPayload,
+  buildNoteTabPayload,
+} from "./transfer";
+export type {
+  TransferPayloadKind,
+  TransferPayload,
+  TransferWidgetRef,
+  TransferTarget,
+  ResolveTransferTargetsOptions,
+} from "./transfer";

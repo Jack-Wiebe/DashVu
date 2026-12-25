@@ -20,7 +20,6 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { AppRouter } from "@dashvu/api";
-import type { PlannerMode } from "@dashvu/validators";
 import { Check, GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { useToast } from "@/hooks/use-toast";
@@ -32,49 +31,11 @@ import { Button } from "../ui/Button";
 
 type PlannerItem = inferRouterOutputs<AppRouter>["planner"]["list"][number];
 
-const MODES: PlannerMode[] = ["notes", "todos", "countdown"];
-
-const MODE_LABELS: Record<PlannerMode, string> = {
-  notes: "Notes",
-  todos: "Todos",
-  countdown: "Countdown",
-};
-
-const PLACEHOLDERS: Record<PlannerMode, string> = {
-  notes: "Add a note…",
-  todos: "Add a task…",
-  countdown: "Add an event…",
-};
-
-function readMode(settings: Record<string, unknown> | null | undefined): PlannerMode {
-  const mode = settings?.mode;
-  return typeof mode === "string" && (MODES as string[]).includes(mode)
-    ? (mode as PlannerMode)
-    : "notes";
-}
-
-function formatTarget(dateIso: string): string {
-  return new Date(dateIso).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
-
-function formatRemaining(dateIso: string): string {
-  const diff = new Date(dateIso).getTime() - Date.now();
-  if (Number.isNaN(diff)) return "";
-  if (diff <= 0) return "passed";
-  const days = Math.floor(diff / 86_400_000);
-  const hours = Math.floor((diff % 86_400_000) / 3_600_000);
-  const minutes = Math.floor((diff % 3_600_000) / 60_000);
-  if (days > 0) return `in ${days}d ${hours}h`;
-  if (hours > 0) return `in ${hours}h ${minutes}m`;
-  return `in ${minutes}m`;
-}
+/** Planner is a todos list; legacy `notes`/`countdown` rows remain in the DB, not queried. */
+const MODE = "todos" as const;
 
 interface SortableItemProps {
   item: PlannerItem;
-  mode: PlannerMode;
   editing: boolean;
   editDraft: string;
   onEditDraftChange: (value: string) => void;
@@ -87,7 +48,6 @@ interface SortableItemProps {
 
 const SortableItem = ({
   item,
-  mode,
   editing,
   editDraft,
   onEditDraftChange,
@@ -122,21 +82,19 @@ const SortableItem = ({
         <GripVertical className="h-4 w-4" />
       </button>
 
-      {mode === "todos" ? (
-        <button
-          type="button"
-          aria-label={item.checked ? "Mark incomplete" : "Mark complete"}
-          onClick={onToggle}
-          className={cn(
-            "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors",
-            item.checked
-              ? "border-emerald-500 bg-emerald-500 text-zinc-900"
-              : "border-muted-foreground hover:border-foreground"
-          )}
-        >
-          {item.checked ? <Check className="h-3 w-3" /> : null}
-        </button>
-      ) : null}
+      <button
+        type="button"
+        aria-label={item.checked ? "Mark incomplete" : "Mark complete"}
+        onClick={onToggle}
+        className={cn(
+          "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors",
+          item.checked
+            ? "border-emerald-500 bg-emerald-500 text-zinc-900"
+            : "border-muted-foreground hover:border-foreground"
+        )}
+      >
+        {item.checked ? <Check className="h-3 w-3" /> : null}
+      </button>
 
       <div className="min-w-0 flex-1">
         {editing ? (
@@ -155,18 +113,12 @@ const SortableItem = ({
           <p
             className={cn(
               "break-words text-sm text-foreground",
-              mode === "todos" && item.checked && "text-muted-foreground line-through"
+              item.checked && "text-muted-foreground line-through"
             )}
           >
             {item.text}
           </p>
         )}
-
-        {mode === "countdown" && item.date ? (
-          <p className="text-xs text-muted-foreground">
-            {formatTarget(item.date)} · {formatRemaining(item.date)}
-          </p>
-        ) : null}
       </div>
 
       {!editing ? (
@@ -192,23 +144,16 @@ const SortableItem = ({
   );
 };
 
-const PlannerWidget = ({
-  widgetId,
-  className,
-  settings,
-  onSettingsChange,
-}: WidgetComponentProps) => {
+const PlannerWidget = ({ widgetId, className }: WidgetComponentProps) => {
   const { toast } = useToast();
   const utils = trpc.useUtils();
 
-  const mode = readMode(settings);
-  const listInput = { widgetId, mode };
+  const listInput = { widgetId, mode: MODE };
 
   const query = trpc.planner.list.useQuery(listInput);
   const items = query.data ?? [];
 
   const [draft, setDraft] = useState("");
-  const [dateDraft, setDateDraft] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState("");
 
@@ -220,14 +165,14 @@ const PlannerWidget = ({
   };
 
   const create = trpc.planner.create.useMutation({
-    onMutate: ({ text, date }) => {
+    onMutate: ({ text }) => {
       const optimistic: PlannerItem = {
         id: `temp-${crypto.randomUUID()}`,
-        mode,
+        mode: MODE,
         position: items.length,
         text,
         checked: false,
-        date: date ?? null,
+        date: null,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
@@ -284,28 +229,11 @@ const PlannerWidget = ({
     setMounted(true);
   }, []);
 
-  const changeMode = (next: PlannerMode) => {
-    setEditingId(null);
-    setDraft("");
-    setDateDraft("");
-    onSettingsChange?.({ ...(settings ?? {}), mode: next });
-  };
-
   const submit = () => {
     const text = draft.trim();
     if (!text) return;
-    if (mode === "countdown" && !dateDraft) {
-      toast({ variant: "destructive", title: "Pick a date for the countdown" });
-      return;
-    }
-    create.mutate({
-      widgetId,
-      mode,
-      text,
-      date: mode === "countdown" ? new Date(dateDraft).toISOString() : undefined,
-    });
+    create.mutate({ widgetId, mode: MODE, text });
     setDraft("");
-    setDateDraft("");
   };
 
   const commitEdit = () => {
@@ -324,31 +252,13 @@ const PlannerWidget = ({
 
     const next = arrayMove(items, oldIndex, newIndex);
     utils.planner.list.setData(listInput, next);
-    reorder.mutate({ widgetId, mode, ids: next.map((item) => item.id) });
+    reorder.mutate({ widgetId, mode: MODE, ids: next.map((item) => item.id) });
   };
 
   const checkedCount = items.filter((item) => item.checked).length;
 
   return (
     <div className={cn(className, "flex h-full flex-col gap-2")}>
-      <div className="flex items-center gap-1 rounded-md bg-muted/60 p-0.5">
-        {MODES.map((value) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => changeMode(value)}
-            className={cn(
-              "flex-1 rounded px-2 py-1 text-xs font-medium transition-colors",
-              value === mode
-                ? "bg-accent text-foreground"
-                : "text-muted-foreground hover:bg-accent hover:text-foreground"
-            )}
-          >
-            {MODE_LABELS[value]}
-          </button>
-        ))}
-      </div>
-
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -359,17 +269,9 @@ const PlannerWidget = ({
         <input
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder={PLACEHOLDERS[mode]}
+          placeholder="Add a task…"
           className="min-w-0 flex-1 rounded-md border border-border bg-muted/60 px-2 py-1.5 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring"
         />
-        {mode === "countdown" ? (
-          <input
-            type="datetime-local"
-            value={dateDraft}
-            onChange={(event) => setDateDraft(event.target.value)}
-            className="rounded-md border border-border bg-muted/60 px-2 py-1.5 text-sm text-foreground outline-none focus:border-ring"
-          />
-        ) : null}
         <Button type="submit" size="xs" variant="ghost" aria-label="Add" disabled={!draft.trim()}>
           <Plus className="h-4 w-4" />
         </Button>
@@ -377,7 +279,7 @@ const PlannerWidget = ({
 
       {items.length === 0 ? (
         <p className="m-auto px-2 text-center text-sm text-muted-foreground">
-          {query.isLoading ? "Loading..." : "Nothing here yet. Add your first item above."}
+          {query.isLoading ? "Loading..." : "Nothing here yet. Add your first task above."}
         </p>
       ) : mounted ? (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -390,7 +292,6 @@ const PlannerWidget = ({
                 <SortableItem
                   key={item.id}
                   item={item}
-                  mode={mode}
                   editing={editingId === item.id}
                   editDraft={editDraft}
                   onEditDraftChange={setEditDraft}
@@ -413,7 +314,6 @@ const PlannerWidget = ({
             <SortableItem
               key={item.id}
               item={item}
-              mode={mode}
               editing={editingId === item.id}
               editDraft={editDraft}
               onEditDraftChange={setEditDraft}
@@ -430,10 +330,10 @@ const PlannerWidget = ({
         </ul>
       )}
 
-      {mode === "todos" && checkedCount > 0 ? (
+      {checkedCount > 0 ? (
         <button
           type="button"
-          onClick={() => removeChecked.mutate({ widgetId, mode })}
+          onClick={() => removeChecked.mutate({ widgetId, mode: MODE })}
           className="self-start text-xs text-muted-foreground transition-colors hover:text-foreground/80"
         >
           Clear completed ({checkedCount})

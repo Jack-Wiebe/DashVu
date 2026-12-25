@@ -50,9 +50,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { useOnClickOutside } from "@/hooks/use-on-click-outside";
+import SearchCombobox from "@/components/SearchCombobox";
 import { trpc } from "@/lib/trpc/client";
-import { cn, menuSurfaceClass } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { WidgetComponentProps } from "@/types/widget";
 
 import { Button } from "../ui/Button";
@@ -313,7 +313,6 @@ const MapWidget: React.FC<WidgetComponentProps> = ({
     setMounted(true);
   }, []);
 
-  const searchRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const resizeRef = useRef<{ startY: number; startPct: number; height: number } | null>(null);
@@ -375,8 +374,6 @@ const MapWidget: React.FC<WidgetComponentProps> = ({
     }, 400);
     return () => clearTimeout(id);
   }, [query]);
-
-  useOnClickOutside(searchRef, () => setSearchOpen(false));
 
   const commit = useCallback(
     (partial: Partial<MapState>) => {
@@ -836,100 +833,84 @@ const MapWidget: React.FC<WidgetComponentProps> = ({
           mapKey={mapKey}
         />
 
-        <div ref={searchRef} className="absolute inset-x-2 top-2 z-20">
-          <div
-            className={cn(
-              "flex items-center gap-2 rounded-md border bg-background/95 px-2 py-1 shadow-sm backdrop-blur",
-              pickMode || editingId ? "border-ring" : "border-border"
-            )}
-          >
-            <Crosshair className="h-3.5 w-3.5 shrink-0" />
-            <input
-              ref={searchInputRef}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  if (searchOpen) {
-                    setSearchOpen(false);
-                  } else {
-                    cancelTarget();
-                    setQuery("");
-                  }
-                }
-              }}
-              placeholder={
-                editingId
-                  ? "Update location…"
-                  : pickMode
-                    ? "Click map or search…"
-                    : "Search a place or address…"
-              }
-              className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground"
-            />
-            <button
-              type="button"
-              aria-label="Use my location"
-              title="Use my location"
-              onClick={useMyLocation}
-              className="text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <LocateFixed className="h-3.5 w-3.5" />
-            </button>
-            {query || pickMode || editingId ? (
+        <SearchCombobox
+          className="absolute inset-x-2 top-2 z-20"
+          query={query}
+          onQueryChange={setQuery}
+          results={search.data ?? []}
+          getKey={(place) => place.id}
+          getLabel={(place) => place.label}
+          onSelect={selectResult}
+          open={searchOpen}
+          onDismiss={() => setSearchOpen(false)}
+          onEscape={() => {
+            if (searchOpen) {
+              setSearchOpen(false);
+            } else {
+              cancelTarget();
+              setQuery("");
+            }
+          }}
+          placeholder={
+            editingId
+              ? "Update location…"
+              : pickMode
+                ? "Click map or search…"
+                : "Search a place or address…"
+          }
+          leading={<Crosshair className="h-3.5 w-3.5 shrink-0" />}
+          trailing={
+            <>
               <button
                 type="button"
-                aria-label="Cancel"
-                onClick={() => {
-                  cancelTarget();
-                  setQuery("");
-                  setSearchOpen(false);
-                }}
+                aria-label="Use my location"
+                title="Use my location"
+                onClick={useMyLocation}
                 className="text-muted-foreground transition-colors hover:text-foreground"
               >
-                <X className="h-3.5 w-3.5" />
+                <LocateFixed className="h-3.5 w-3.5" />
               </button>
-            ) : null}
-          </div>
-
-          {searchOpen && search.data && search.data.length > 0 ? (
-            <ul
-              className={cn(
-                "absolute left-0 top-full z-30 mt-1 max-h-56 w-full overflow-y-auto p-1",
-                menuSurfaceClass
-              )}
-            >
-              {search.data.map((place) => {
-                const saved = Boolean(savedFor(place));
-                return (
-                  <li key={place.id} className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => selectResult(place)}
-                      className="min-w-0 flex-1 truncate rounded-sm px-2 py-1 text-left text-xs text-foreground/80 transition-colors hover:bg-accent"
-                    >
-                      {place.label}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleSaved(place)}
-                      aria-label={saved ? "Remove from saved locations" : "Save location"}
-                      title={saved ? "Remove from saved locations" : "Save location"}
-                      className="transition-colors hover:text-foreground"
-                    >
-                      <Star
-                        className={cn(
-                          "h-3.5 w-3.5",
-                          saved ? "fill-current text-amber-400" : "text-muted-foreground"
-                        )}
-                      />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : null}
-        </div>
+              {query || pickMode || editingId ? (
+                <button
+                  type="button"
+                  aria-label="Cancel"
+                  onClick={() => {
+                    cancelTarget();
+                    setQuery("");
+                    setSearchOpen(false);
+                  }}
+                  className="text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              ) : null}
+            </>
+          }
+          rowClassName={cn(
+            "flex items-center gap-2 rounded-md border bg-background/95 px-2 py-1 shadow-sm backdrop-blur",
+            pickMode || editingId ? "border-ring" : "border-border"
+          )}
+          renderAction={(place) => {
+            const saved = Boolean(savedFor(place));
+            return (
+              <button
+                type="button"
+                onClick={() => toggleSaved(place)}
+                aria-label={saved ? "Remove from saved locations" : "Save location"}
+                title={saved ? "Remove from saved locations" : "Save location"}
+                className="transition-colors hover:text-foreground"
+              >
+                <Star
+                  className={cn(
+                    "h-3.5 w-3.5",
+                    saved ? "fill-current text-amber-400" : "text-muted-foreground"
+                  )}
+                />
+              </button>
+            );
+          }}
+          inputRef={searchInputRef}
+        />
       </div>
 
       {!isExpanded && panelOpen ? (

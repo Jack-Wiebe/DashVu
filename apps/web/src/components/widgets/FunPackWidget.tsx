@@ -3,11 +3,14 @@
 import { useRef, useState } from "react";
 import { Check, ExternalLink, RefreshCw, Settings } from "lucide-react";
 
+import { buildFunPackNotePayload } from "@dashvu/core";
+
 import { useOnClickOutside } from "@/hooks/use-on-click-outside";
 import { trpc } from "@/lib/trpc/client";
 import { cn, menuSurfaceClass } from "@/lib/utils";
 import type { WidgetComponentProps } from "@/types/widget";
 
+import SendToMenu from "../SendToMenu";
 import { Button } from "../ui/Button";
 
 interface PackSettings {
@@ -43,15 +46,19 @@ function readSettings(settings: Record<string, unknown> | null | undefined): Pac
   };
 }
 
-const ItemCard: React.FC<{ label: string; children: React.ReactNode; className?: string }> = ({
-  label,
-  children,
-  className,
-}) => (
+const ItemCard: React.FC<{
+  label: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}> = ({ label, action, children, className }) => (
   <div className={cn("rounded-md border border-border bg-muted/40 p-3", className)}>
-    <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-      {label}
-    </p>
+    <div className="mb-1 flex items-start justify-between gap-2">
+      <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+        {label}
+      </p>
+      {action ? <div className="-mr-1 -mt-1">{action}</div> : null}
+    </div>
     {children}
   </div>
 );
@@ -135,7 +142,20 @@ const FunPackWidget: React.FC<WidgetComponentProps> = ({
         ) : null}
 
         {prefs.showQuote ? (
-          <ItemCard label="Quote of the day">
+          <ItemCard
+            label="Quote of the day"
+            action={
+              quote?.status === "ok" ? (
+                <SendToMenu
+                  payload={buildFunPackNotePayload({
+                    packLabel: "Quote",
+                    text: quote.data.text,
+                    attribution: quote.data.author ?? null,
+                  })}
+                />
+              ) : undefined
+            }
+          >
             {query.isLoading ? (
               <ItemSkeleton />
             ) : quote?.status === "ok" ? (
@@ -152,7 +172,16 @@ const FunPackWidget: React.FC<WidgetComponentProps> = ({
         ) : null}
 
         {prefs.showJoke ? (
-          <ItemCard label="Dad joke">
+          <ItemCard
+            label="Dad joke"
+            action={
+              joke?.status === "ok" ? (
+                <SendToMenu
+                  payload={buildFunPackNotePayload({ packLabel: "Dad joke", text: joke.data.text })}
+                />
+              ) : undefined
+            }
+          >
             {query.isLoading ? (
               <ItemSkeleton />
             ) : joke?.status === "ok" ? (
@@ -164,7 +193,20 @@ const FunPackWidget: React.FC<WidgetComponentProps> = ({
         ) : null}
 
         {prefs.showFact ? (
-          <ItemCard label="Fun fact">
+          <ItemCard
+            label="Fun fact"
+            action={
+              fact?.status === "ok" ? (
+                <SendToMenu
+                  payload={buildFunPackNotePayload({
+                    packLabel: "Fun fact",
+                    text: fact.data.text,
+                    url: fact.data.url ?? null,
+                  })}
+                />
+              ) : undefined
+            }
+          >
             {query.isLoading ? (
               <ItemSkeleton />
             ) : fact?.status === "ok" ? (
@@ -176,7 +218,20 @@ const FunPackWidget: React.FC<WidgetComponentProps> = ({
         ) : null}
 
         {prefs.showOnThisDay ? (
-          <ItemCard label="On this day">
+          <ItemCard
+            label="On this day"
+            action={
+              onThisDay?.status === "ok" ? (
+                <SendToMenu
+                  payload={buildFunPackNotePayload({
+                    packLabel: "On this day",
+                    text: onThisDay.data.text,
+                    attribution: onThisDay.data.year ? String(onThisDay.data.year) : null,
+                  })}
+                />
+              ) : undefined
+            }
+          >
             {query.isLoading ? (
               <ItemSkeleton />
             ) : onThisDay?.status === "ok" ? (

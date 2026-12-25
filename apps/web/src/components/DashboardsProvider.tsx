@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import type { inferRouterOutputs } from "@trpc/server";
+import { useQueryClient } from "@tanstack/react-query";
 import { arrayMove } from "@dnd-kit/sortable";
 import type { DragEndEvent } from "@dnd-kit/core";
 import type { AppRouter } from "@dashvu/api";
@@ -11,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { createSaveQueue } from "@/lib/layout-save-queue";
 import { trpc } from "@/lib/trpc/client";
 import { createWidget } from "@/lib/widget-registry";
+import { mergeServerWidgets } from "@/lib/widget-sync";
 
 type Bootstrap = inferRouterOutputs<AppRouter>["dashboard"]["bootstrap"];
 export type DashboardSummary = Bootstrap["dashboards"][number];
@@ -64,6 +66,7 @@ export function DashboardsProvider({
 }) {
   const { toast } = useToast();
   const utils = trpc.useUtils();
+  const queryClient = useQueryClient();
   const ready = Boolean(initial);
 
   const [activeId, setActiveId] = useState<string | null>(initial?.activeId ?? null);
@@ -156,24 +159,11 @@ export function DashboardsProvider({
           instanceName: widget.groupId ? undefined : widget.title,
         })),
       });
-      const resolved = new Map(result.widgets.map((widget) => [widget.id, widget]));
       utils.dashboard.get.setData({ id: dashboardId }, (prev) => {
         if (!prev) return prev;
         return {
           ...prev,
-          widgets: prev.widgets.map((widget) => {
-            const server = resolved.get(widget.id);
-            if (!server) return widget;
-            if (!widget.groupId) {
-              return {
-                ...widget,
-                groupId: server.groupId,
-                title: server.title,
-                settings: server.settings,
-              };
-            }
-            return { ...widget, groupId: server.groupId };
-          }) as ActiveDashboard["widgets"],
+          widgets: mergeServerWidgets(prev.widgets, result.widgets) as ActiveDashboard["widgets"],
         };
       });
     });
@@ -280,7 +270,10 @@ export function DashboardsProvider({
     },
     setWidgetInstance: (id, groupId) => {
       persist(widgets.map((widget) => (widget.id === id ? { ...widget, groupId } : widget)))
-        .then(() => utils.dashboard.get.invalidate())
+        .then(async () => {
+          await utils.dashboard.get.invalidate();
+          await queryClient.invalidateQueries();
+        })
         .catch(() => undefined);
     },
     renameInstance: (groupId, name) => {

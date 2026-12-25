@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { MapPin, Search, Star } from "lucide-react";
 
 import { describeWeatherCode } from "@dashvu/core";
 
-import { useOnClickOutside } from "@/hooks/use-on-click-outside";
+import SearchCombobox from "@/components/SearchCombobox";
 import { trpc } from "@/lib/trpc/client";
-import { cn, menuSurfaceClass } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { weatherIconForCode } from "@/lib/weather-icons";
 import type { WidgetComponentProps } from "@/types/widget";
 
@@ -70,14 +70,7 @@ const WeatherWidget: React.FC<WidgetComponentProps> = ({
   const [submitted, setSubmitted] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [radarView, setRadarView] = useState(false);
-  const searchRef = useRef<HTMLDivElement>(null);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
-
-  useOnClickOutside(searchRef, (event) => {
-    if (!searchOpen) return;
-    if (searchButtonRef.current?.contains(event.target as Node)) return;
-    setSearchOpen(false);
-  });
 
   useEffect(() => {
     if (savedLat !== null && savedLon !== null) {
@@ -118,11 +111,6 @@ const WeatherWidget: React.FC<WidgetComponentProps> = ({
     { latitude: location.latitude, longitude: location.longitude },
     { refetchInterval: 10 * 60 * 1000, retry: false }
   );
-
-  const onSearch = (event: FormEvent) => {
-    event.preventDefault();
-    setSubmitted(query.trim());
-  };
 
   const selectLocation = (result: NonNullable<typeof search.data>[number]) => {
     setLocation({
@@ -237,40 +225,29 @@ const WeatherWidget: React.FC<WidgetComponentProps> = ({
       )}
 
       {searchOpen ? (
-        <div ref={searchRef} className="relative flex flex-col gap-2">
-          <form onSubmit={onSearch} className="flex items-center gap-1">
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search a city…"
-              className="min-w-0 flex-1 rounded border border-border bg-card px-2 py-1 text-xs text-foreground outline-none focus:border-ring"
-            />
-            <Button type="submit" size="xs" variant="outline">
+        <SearchCombobox
+          query={query}
+          onQueryChange={setQuery}
+          results={search.data ?? []}
+          getKey={(result) => String(result.id)}
+          getLabel={(result) =>
+            [result.name, result.admin1, result.country].filter(Boolean).join(", ")
+          }
+          onSelect={selectLocation}
+          open
+          onDismiss={() => setSearchOpen(false)}
+          onSubmit={() => setSubmitted(query.trim())}
+          placeholder="Search a city…"
+          trailing={
+            <Button type="submit" size="xs" variant="outline" aria-label="Search city">
               <Search className="h-3.5 w-3.5" />
             </Button>
-          </form>
-
-          {search.data && search.data.length > 0 ? (
-            <ul
-              className={cn(
-                "absolute left-0 top-full z-30 mt-1 max-h-32 w-full overflow-y-auto p-1",
-                menuSurfaceClass
-              )}
-            >
-              {search.data.map((result) => (
-                <li key={result.id}>
-                  <button
-                    type="button"
-                    onClick={() => selectLocation(result)}
-                    className="w-full rounded-sm px-2 py-1 text-left text-xs text-foreground/80 transition-colors hover:bg-accent"
-                  >
-                    {[result.name, result.admin1, result.country].filter(Boolean).join(", ")}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
+          }
+          inputClassName="min-w-0 flex-1 rounded border border-border bg-card px-2 py-1 text-xs text-foreground outline-none focus:border-ring"
+          listClassName="max-h-32"
+          excludeRefs={[searchButtonRef]}
+          autoFocus
+        />
       ) : null}
     </div>
   );

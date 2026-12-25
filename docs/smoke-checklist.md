@@ -40,3 +40,40 @@ plan) when they land. Keep this file truthful: remove checks that no longer appl
 6. **Decision Wheel**: spins and lands on one of the options; adding/removing options persists.
 7. **Lazy loading**: the network tab only fetches widget chunks for widgets on the current
    dashboard; adding a widget shows a skeleton, then content.
+
+## Content expansion — Batch 2 (Productivity + sharing)
+
+Run `pnpm --filter @dashvu/db db:migrate` (includes `0015` tables and `0016` notes rework that wipes old notes)
+before smoking.
+
+1. **Notes tab** (add a Notes widget):
+   - Opens with one empty **Page 1** and an Empty state; “Add section” focuses a new TipTap editor
+     (toolbar + markdown shortcuts + `/` slash menu insert blocks).
+   - Section editing UI (toolbar + drag handle/share/move/delete controls) appears only while that
+     section is focused and hides when clicking outside; an open Share popover stays visible even after
+     focus leaves the section.
+   - Typing autosaves after a short pause; reload restores rich content; empty section removed on blur;
+     move up/down and delete controls work.
+   - Drag the section handle to reorder within the active tab; drag over another page tab to switch to
+     it mid-drag and drop the section into that tab (including Inbox); reload preserves the move.
+   - Add a page, rename via double-click/tab menu, delete a page (deleting the last page recreates
+     Page 1), drag-reorder tabs, active tab persists after reload.
+   - The **Inbox** tab is hidden on a fresh notebook; it appears pinned last after the first received
+     share, has no three-dot menu and cannot be dragged; its sections are editable/shareable/deletable.
+2. **Sharing**:
+   - Dictionary/Fun Pack → Share icon opens a click-only dropdown with Planner **and** other Notes
+     instances; selecting Notes adds a section to the receiver's Inbox with a source caption/link;
+     selecting Planner adds one truncated todo; toast Undo removes it and Open jumps to the receiver's Inbox.
+   - Notes section Share (hover) → Planner parses bullet/numbered lists into one todo per item
+     (paragraph-only sections become one todo); other Notes instances receive a caption-less rich section;
+     the originating Notes instance is not listed.
+   - Every page three-dot menu shows Rename / Share tab / Delete (inactive pages included); if there is
+     no other Notes instance, Share tab is visible but disabled with a hint; otherwise it sends the
+     whole page (all sections) as one rich note to the receiver's Inbox.
+   - Share dropdown is attached to the Share button (not floating): it scrolls naturally with the
+     button, flips above when near the bottom of a scroll area, and scrolls internally when space is tight.
+3. **Widget instance switching**: in a widget's settings drawer, switch to another instance → its name,
+   settings, and content update immediately without a page reload (e.g. Planner/Notes); switching back
+   restores the original instance's data.
+4. **Search placement**: Weather search near the bottom of the widget shows results above the field;
+   Map search near the top still drops below; Esc/outside click dismiss.

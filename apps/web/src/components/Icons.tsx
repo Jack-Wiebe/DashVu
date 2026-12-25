@@ -18,6 +18,12 @@ import {
   Keyboard,
   Grid3x3,
   Disc,
+  StickyNote,
+  Flame,
+  Timer,
+  Hourglass,
+  Globe,
+  Bookmark,
 } from "lucide-react";
 
 export const Icons = {
@@ -59,5 +65,11 @@ export const Icons = {
   typingTest: (props: LucideProps) => <Keyboard {...props} />,
   nonogram: (props: LucideProps) => <Grid3x3 {...props} />,
   decisionWheel: (props: LucideProps) => <Disc {...props} />,
+  notes: (props: LucideProps) => <StickyNote {...props} />,
+  habits: (props: LucideProps) => <Flame {...props} />,
+  focusTimer: (props: LucideProps) => <Timer {...props} />,
+  countdown: (props: LucideProps) => <Hourglass {...props} />,
+  worldClock: (props: LucideProps) => <Globe {...props} />,
+  bookmarks: (props: LucideProps) => <Bookmark {...props} />,
   calculator: (props: LucideProps) => <Calculator {...props} />,
 };

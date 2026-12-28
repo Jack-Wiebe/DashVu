@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Loader2, RefreshCw, Search, Volume2 } from "lucide-react";
 
-import type { DictionaryEntry } from "@dashvu/core";
+import { buildDictionaryNotePayload, type DictionaryEntry } from "@dashvu/core";
 import type { DictionaryTab } from "@dashvu/validators";
 
 import { trpc } from "@/lib/trpc/client";
 import { cn } from "@/lib/utils";
 import type { WidgetComponentProps } from "@/types/widget";
 
+import SendToMenu from "../SendToMenu";
 import { Button } from "../ui/Button";
 
 const TABS: Array<{ id: DictionaryTab; label: string }> = [
@@ -66,6 +67,7 @@ function EntryView({
             <Volume2 className="h-4 w-4" />
           </button>
         ) : null}
+        <SendToMenu payload={buildDictionaryNotePayload(entry)} className="ml-auto" />
       </div>
 
       {entry.meanings.map((meaning, index) => (

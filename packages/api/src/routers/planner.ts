@@ -1,12 +1,14 @@
 import { TRPCError } from "@trpc/server";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 
 import { dashboards, db, widgetGroups, widgetItems, widgets } from "@dashvu/db";
 import {
   plannerItemCreateSchema,
   plannerItemRemoveSchema,
   plannerItemUpdateSchema,
+  plannerItemsCreateManySchema,
   plannerItemsInputSchema,
+  plannerItemsRemoveManySchema,
   plannerItemsReorderSchema,
   type PlannerMode,
 } from "@dashvu/validators";
@@ -102,6 +104,34 @@ export const plannerRouter = router({
     return serializeItem(row);
   }),
 
+  createMany: protectedProcedure
+    .input(plannerItemsCreateManySchema)
+    .mutation(async ({ ctx, input }) => {
+      const groupId = await requireGroup(ctx.session.user.id, input.widgetId);
+
+      const [max] = await db
+        .select({ position: sql<number>`coalesce(max(${widgetItems.position}), -1)` })
+        .from(widgetItems)
+        .where(and(eq(widgetItems.groupId, groupId), eq(widgetItems.mode, input.mode)));
+
+      const start = (max?.position ?? -1) + 1;
+      const rows = await db
+        .insert(widgetItems)
+        .values(
+          input.texts.map((text, index) => ({
+            groupId,
+            mode: input.mode,
+            position: start + index,
+            text,
+            checked: false,
+            date: null,
+          }))
+        )
+        .returning();
+
+      return rows.sort((a, b) => a.position - b.position).map(serializeItem);
+    }),
+
   update: protectedProcedure.input(plannerItemUpdateSchema).mutation(async ({ ctx, input }) => {
     await assertItemOwned(ctx.session.user.id, input.id);
 
@@ -124,6 +154,24 @@ export const plannerRouter = router({
     await db.delete(widgetItems).where(eq(widgetItems.id, input.id));
     return { ok: true } as const;
   }),
+
+  removeMany: protectedProcedure
+    .input(plannerItemsRemoveManySchema)
+    .mutation(async ({ ctx, input }) => {
+      const owned = await db
+        .select({ id: widgetItems.id })
+        .from(widgetItems)
+        .innerJoin(widgetGroups, eq(widgetItems.groupId, widgetGroups.id))
+        .where(
+          and(inArray(widgetItems.id, input.ids), eq(widgetGroups.userId, ctx.session.user.id))
+        );
+
+      const ownedIds = owned.map((row) => row.id);
+      if (ownedIds.length > 0) {
+        await db.delete(widgetItems).where(inArray(widgetItems.id, ownedIds));
+      }
+      return { ok: true } as const;
+    }),
 
   removeChecked: protectedProcedure
     .input(plannerItemsInputSchema)

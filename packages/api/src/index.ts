@@ -3,10 +3,13 @@ import { dashboardRouter } from "./routers/dashboard";
 import { dictionaryRouter } from "./routers/dictionary";
 import { discoverRouter } from "./routers/discover";
 import { funPackRouter } from "./routers/funPack";
+import { gameRouter } from "./routers/game";
 import { mapsRouter } from "./routers/maps";
 import { newsRouter } from "./routers/news";
+import { notesRouter } from "./routers/notes";
 import { plannerRouter } from "./routers/planner";
 import { spotifyRouter } from "./routers/spotify";
+import { triviaRouter } from "./routers/trivia";
 import { userRouter } from "./routers/user";
 import { weatherRouter } from "./routers/weather";
 import { router, t } from "./trpc";
@@ -23,6 +26,9 @@ export const appRouter = router({
   map: mapsRouter,
   dashboard: dashboardRouter,
   user: userRouter,
+  game: gameRouter,
+  trivia: triviaRouter,
+  notes: notesRouter,
 });
 
 export const createCaller = t.createCallerFactory(appRouter);

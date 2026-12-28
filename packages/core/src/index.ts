@@ -40,3 +40,87 @@ export type {
 } from "./maps";
 export { parseWidgetSize, widgetSize, isWidgetSize, normalizeWidgetSize } from "./widget-size";
 export type { WidgetSpan } from "./widget-size";
+
+export {
+  dailyIndexFromKey,
+  dayNumber,
+  localDateKey,
+  seededRandom,
+  seededShuffle,
+} from "./daily-seed";
+export {
+  WORD_ANSWERS,
+  WORD_VALID,
+  evaluateGuess,
+  hardModeViolation,
+  shareGrid,
+  dailyWord,
+  isWordLengthValid,
+  isKnownWord,
+  computeStreak,
+} from "./word-game";
+export type { LetterState, GuessRow } from "./word-game";
+export { TYPING_DURATIONS, computeTypingResult, isPersonalBest, typingText } from "./typing-test";
+export type { TypingDuration, TypingResult } from "./typing-test";
+export {
+  NONOGRAM_SIZES,
+  NONOGRAM_DAILY_BANK,
+  NONOGRAM_PRACTICE_BANK,
+  parsePattern,
+  cluesForLine,
+  nonogramClues,
+  emptyGrid,
+  isNonogramSolved,
+  countSolutions,
+  dailyNonogram,
+  practiceNonogram,
+  nonogramDailyStats,
+} from "./nonogram";
+export type {
+  NonogramGrid,
+  NonogramClues,
+  NonogramPuzzle,
+  NonogramSize,
+  NonogramSizeStats,
+} from "./nonogram";
+export { TRIVIA_CATEGORIES, scoreTrivia, decodeTriviaText } from "./trivia";
+export type { TriviaCategory } from "./trivia";
+export {
+  wordWinTier,
+  triviaWinTier,
+  nonogramWinTier,
+  typingBestBanner,
+  confettiParticles,
+  CONFETTI_COLORS,
+} from "./celebration";
+export type { WinBanner, ConfettiSpec } from "./celebration";
+export {
+  EMPTY_NOTE_DOC,
+  textToDoc,
+  docToText,
+  extractListItems,
+  combineNoteDocs,
+  byteLengthOf,
+  slashQueryFromBlockText,
+  filterSlashCommands,
+} from "./notes";
+export type { NoteDoc, NoteDocNode, SlashCommandLike } from "./notes";
+export {
+  TRANSFER_LIMITS,
+  TRANSFER_RECEIVER_CAPABILITIES,
+  TRANSFER_KIND_LABELS,
+  truncateText,
+  resolveTransferTargets,
+  buildPlannerTodoTexts,
+  buildDictionaryNotePayload,
+  buildFunPackNotePayload,
+  buildNoteSectionPayload,
+  buildNoteTabPayload,
+} from "./transfer";
+export type {
+  TransferPayloadKind,
+  TransferPayload,
+  TransferWidgetRef,
+  TransferTarget,
+  ResolveTransferTargetsOptions,
+} from "./transfer";

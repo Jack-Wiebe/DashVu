@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import {
@@ -23,7 +23,12 @@ import { Check, MoreVertical, Pencil, Plus, Settings } from "lucide-react";
 
 import { useOnClickOutside } from "@/hooks/use-on-click-outside";
 import { cn, menuSurfaceClass } from "@/lib/utils";
-import { WIDGET_KINDS, WIDGET_REGISTRY } from "@/lib/widget-registry";
+import {
+  WIDGET_GROUP_LABELS,
+  WIDGET_GROUPS,
+  WIDGET_KINDS,
+  WIDGET_REGISTRY,
+} from "@/lib/widget-registry";
 
 import { useDashboards, type DashboardSummary } from "./DashboardsProvider";
 import { useSettings } from "./SettingsDrawer";
@@ -324,8 +329,31 @@ const DashboardTabs = ({ listRef }: { listRef: RefObject<HTMLDivElement | null> 
 const AddWidgetMenu = () => {
   const { addWidget, saving } = useDashboards();
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const ref = useRef<HTMLDivElement>(null);
   useOnClickOutside(ref, () => setOpen(false));
+
+  const groups = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    const matching = WIDGET_KINDS.filter((kind) => {
+      if (!needle) return true;
+      const definition = WIDGET_REGISTRY[kind];
+      return (
+        definition.defaultTitle.toLowerCase().includes(needle) ||
+        kind.toLowerCase().includes(needle)
+      );
+    });
+
+    return WIDGET_GROUPS.map((group) => ({
+      group,
+      kinds: matching.filter((kind) => WIDGET_REGISTRY[kind].group === group),
+    })).filter((entry) => entry.kinds.length > 0);
+  }, [query]);
+
+  const close = () => {
+    setOpen(false);
+    setQuery("");
+  };
 
   return (
     <div className="relative" ref={ref}>
@@ -333,32 +361,60 @@ const AddWidgetMenu = () => {
         size="sm"
         variant="outline"
         disabled={saving}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => (open ? close() : setOpen(true))}
       >
         <Plus className="mr-1 h-4 w-4" />
         <span className="hidden sm:inline">Add widget</span>
       </Button>
 
       {open ? (
-        <div className={cn("absolute right-0 top-full z-30 mt-1 w-44 p-1", menuSurfaceClass)}>
-          {WIDGET_KINDS.map((kind) => {
-            const definition = WIDGET_REGISTRY[kind];
-            const Icon = definition.Icon;
-            return (
-              <button
-                key={kind}
-                type="button"
-                onClick={() => {
-                  addWidget(kind);
-                  setOpen(false);
-                }}
-                className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-foreground transition-colors hover:bg-accent"
-              >
-                {Icon ? <Icon className="h-4 w-4" /> : null}
-                {definition.defaultTitle}
-              </button>
-            );
-          })}
+        <div className={cn("absolute right-0 top-full z-30 mt-1 w-64 p-1", menuSurfaceClass)}>
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                close();
+              }
+            }}
+            placeholder="Search widgets…"
+            aria-label="Search widgets"
+            autoFocus
+            className="mb-1 w-full rounded-sm border border-border bg-background px-2 py-1 text-xs text-foreground outline-none placeholder:text-muted-foreground"
+          />
+
+          <div className="max-h-80 overflow-y-auto">
+            {groups.map(({ group, kinds }) => (
+              <div key={group} className="py-1">
+                <p className="px-2 pb-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  {WIDGET_GROUP_LABELS[group]}
+                </p>
+                {kinds.map((kind) => {
+                  const definition = WIDGET_REGISTRY[kind];
+                  const Icon = definition.Icon;
+                  return (
+                    <button
+                      key={kind}
+                      type="button"
+                      onClick={() => {
+                        addWidget(kind);
+                        close();
+                      }}
+                      className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-foreground transition-colors hover:bg-accent"
+                    >
+                      {Icon ? <Icon className="h-4 w-4" /> : null}
+                      {definition.defaultTitle}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+
+            {groups.length === 0 ? (
+              <p className="px-2 py-3 text-xs text-muted-foreground">No widgets match.</p>
+            ) : null}
+          </div>
         </div>
       ) : null}
     </div>

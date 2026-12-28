@@ -5,6 +5,7 @@ import type { WidgetKind, WidgetSize } from "@dashvu/validators";
 
 export interface WidgetComponentProps {
   widgetId: string;
+  groupId?: string;
   className?: string;
   size?: WidgetSize;
   settings?: Record<string, unknown> | null;

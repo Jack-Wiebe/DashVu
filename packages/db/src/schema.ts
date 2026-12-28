@@ -188,3 +188,134 @@ export const savedLocations = pgTable(
   },
   (location) => [index("savedLocation_userId_idx").on(location.userId)]
 );
+
+/**
+ * Per-instance game progress and history. `key` is the game's natural
+ * identifier (a `YYYY-MM-DD` day for daily games, a duration for typing
+ * records), so the unique index makes result writes idempotent. Records
+ * belong to the widget instance (`groupId`), like other widget content.
+ */
+export const gameRecords = pgTable(
+  "gameRecord",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    groupId: text("groupId")
+      .notNull()
+      .references(() => widgetGroups.id, { onDelete: "cascade" }),
+    game: text("game").notNull(),
+    key: text("key").notNull(),
+    data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updatedAt", { mode: "date" }).notNull().defaultNow(),
+  },
+  (record) => [
+    uniqueIndex("gameRecord_group_game_key_idx").on(record.groupId, record.game, record.key),
+  ]
+);
+
+/** Tabs (pages) in a Notes instance; the pinned Inbox is flagged `isInbox`. */
+export const notePages = pgTable(
+  "notePage",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    groupId: text("groupId")
+      .notNull()
+      .references(() => widgetGroups.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    position: integer("position").notNull().default(0),
+    isInbox: boolean("isInbox").notNull().default(false),
+    createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updatedAt", { mode: "date" }).notNull().defaultNow(),
+  },
+  (page) => [
+    index("notePage_groupId_idx").on(page.groupId),
+    uniqueIndex("notePage_inbox_idx")
+      .on(page.groupId)
+      .where(sql`${page.isInbox}`),
+  ]
+);
+
+/** Rich-text sections stacked inside a Notes page. */
+export const notes = pgTable(
+  "note",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    pageId: text("pageId")
+      .notNull()
+      .references(() => notePages.id, { onDelete: "cascade" }),
+    position: integer("position").notNull().default(0),
+    content: jsonb("content")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({ type: "doc", content: [{ type: "paragraph" }] }),
+    text: text("text").notNull(),
+    source: text("source"),
+    url: text("url"),
+    createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updatedAt", { mode: "date" }).notNull().defaultNow(),
+  },
+  (note) => [index("note_pageId_idx").on(note.pageId)]
+);
+
+/** Per-user habit definitions; each widget instance shows a subset via settings. */
+export const habits = pgTable(
+  "habit",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    cadence: text("cadence").notNull().default("daily"),
+    targetPerWeek: integer("targetPerWeek"),
+    createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updatedAt", { mode: "date" }).notNull().defaultNow(),
+  },
+  (habit) => [index("habit_userId_idx").on(habit.userId)]
+);
+
+/** One check-in per habit per local calendar day (`YYYY-MM-DD`). */
+export const habitCheckins = pgTable(
+  "habitCheckin",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    habitId: text("habitId")
+      .notNull()
+      .references(() => habits.id, { onDelete: "cascade" }),
+    date: text("date").notNull(),
+    createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
+  },
+  (checkin) => [
+    uniqueIndex("habitCheckin_habit_date_idx").on(checkin.habitId, checkin.date),
+    index("habitCheckin_habitId_idx").on(checkin.habitId),
+  ]
+);
+
+/** Bookmark shelf entries per widget instance. */
+export const bookmarks = pgTable(
+  "bookmark",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    groupId: text("groupId")
+      .notNull()
+      .references(() => widgetGroups.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    url: text("url").notNull(),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updatedAt", { mode: "date" }).notNull().defaultNow(),
+  },
+  (bookmark) => [index("bookmark_groupId_idx").on(bookmark.groupId)]
+);

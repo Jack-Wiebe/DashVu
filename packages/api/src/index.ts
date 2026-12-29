@@ -1,9 +1,11 @@
+import { bookmarksRouter } from "./routers/bookmarks";
 import { calendarRouter } from "./routers/calendar";
 import { dashboardRouter } from "./routers/dashboard";
 import { dictionaryRouter } from "./routers/dictionary";
 import { discoverRouter } from "./routers/discover";
 import { funPackRouter } from "./routers/funPack";
 import { gameRouter } from "./routers/game";
+import { habitsRouter } from "./routers/habits";
 import { mapsRouter } from "./routers/maps";
 import { newsRouter } from "./routers/news";
 import { notesRouter } from "./routers/notes";
@@ -29,6 +31,8 @@ export const appRouter = router({
   game: gameRouter,
   trivia: triviaRouter,
   notes: notesRouter,
+  habits: habitsRouter,
+  bookmarks: bookmarksRouter,
 });
 
 export const createCaller = t.createCallerFactory(appRouter);
@@ -41,6 +45,8 @@ export type { Context, ContextInput, SessionUser } from "./context";
 export { CONNECTORS, getConnector } from "./connectors/registry";
 
 export { fetchCached, invalidateCached, clearCache } from "./cache";
+export { getBookmarkIconForUser } from "./bookmark-icon";
+export { fetchBookmarkIcon, fetchBookmarkMetadata, BookmarkFetchError } from "./bookmarks";
 export { rateLimit, RateLimitError, resetRateLimits } from "./ratelimit";
 
 export { createLogger } from "./logger";

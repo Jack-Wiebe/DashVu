@@ -103,6 +103,12 @@ describe("habit schemas", () => {
       name: "Read",
       cadence: "daily",
     });
+    expect(
+      habitCreateSchema.parse({ name: "Read", cadence: "daily", color: "#0ea5e9" }).color
+    ).toBe("#0ea5e9");
+    expect(() =>
+      habitCreateSchema.parse({ name: "Read", cadence: "daily", color: "blue" })
+    ).toThrow();
     expect(() => habitCreateSchema.parse({ name: "Read", cadence: "weekly" })).toThrow();
     expect(
       habitCreateSchema.parse({ name: "Gym", cadence: "weekly", targetPerWeek: 3 }).targetPerWeek

@@ -13,9 +13,12 @@ const mocks = vi.hoisted(() => ({
   plannerRemoveMany: vi.fn(),
   notesReceive: vi.fn(),
   notesRemoveSection: vi.fn(),
+  bookmarksCreate: vi.fn(),
+  bookmarksRemove: vi.fn(),
   invalidatePlanner: vi.fn(),
   invalidatePages: vi.fn(),
   invalidateSections: vi.fn(),
+  invalidateBookmarks: vi.fn(),
   updateSettings: vi.fn(),
   widgets: [] as Array<{
     id: string;
@@ -38,6 +41,7 @@ vi.mock("@/lib/trpc/client", () => ({
         pages: { invalidate: mocks.invalidatePages },
         listSections: { invalidate: mocks.invalidateSections },
       },
+      bookmarks: { list: { invalidate: mocks.invalidateBookmarks } },
     }),
     planner: {
       createMany: { useMutation: () => ({ mutateAsync: mocks.plannerCreateMany }) },
@@ -46,6 +50,10 @@ vi.mock("@/lib/trpc/client", () => ({
     notes: {
       receive: { useMutation: () => ({ mutateAsync: mocks.notesReceive }) },
       removeSection: { useMutation: () => ({ mutateAsync: mocks.notesRemoveSection }) },
+    },
+    bookmarks: {
+      create: { useMutation: () => ({ mutateAsync: mocks.bookmarksCreate }) },
+      remove: { useMutation: () => ({ mutateAsync: mocks.bookmarksRemove }) },
     },
   },
 }));
@@ -60,9 +68,12 @@ beforeEach(() => {
   mocks.plannerRemoveMany.mockReset();
   mocks.notesReceive.mockReset();
   mocks.notesRemoveSection.mockReset();
+  mocks.bookmarksCreate.mockReset();
+  mocks.bookmarksRemove.mockReset();
   mocks.invalidatePlanner.mockReset();
   mocks.invalidatePages.mockReset();
   mocks.invalidateSections.mockReset();
+  mocks.invalidateBookmarks.mockReset();
   mocks.updateSettings.mockReset();
   mocks.widgets = [];
 });
@@ -229,6 +240,35 @@ describe("SendToMenu", () => {
 
     toastAction(0, "Undo")?.();
     await waitFor(() => expect(mocks.notesRemoveSection).toHaveBeenCalledWith({ id: "note-1" }));
+  });
+
+  it("sends link payloads to Bookmarks with Undo", async () => {
+    mocks.widgets = [{ id: "w1", kind: "bookmarks", title: "Links", groupId: "g-bm" }];
+    mocks.bookmarksCreate.mockResolvedValue({ id: "bm-1" });
+
+    render(
+      <SendToMenu
+        payload={{
+          kind: "link",
+          title: "Example",
+          url: "https://example.com",
+          source: "Feeds",
+        }}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Links" }));
+
+    await waitFor(() =>
+      expect(mocks.bookmarksCreate).toHaveBeenCalledWith({
+        groupId: "g-bm",
+        url: "https://example.com",
+        title: "Example",
+      })
+    );
+    expect(mocks.invalidateBookmarks).toHaveBeenCalled();
+    toastAction(0, "Undo")?.();
+    await waitFor(() => expect(mocks.bookmarksRemove).toHaveBeenCalledWith({ id: "bm-1" }));
   });
 
   it("excludes the originating Notes instance from targets", () => {

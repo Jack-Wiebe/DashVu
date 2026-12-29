@@ -38,11 +38,13 @@ export const TRANSFER_LIMITS = {
 export const TRANSFER_RECEIVER_CAPABILITIES: Record<string, readonly TransferPayloadKind[]> = {
   planner: ["note"],
   notes: ["note"],
+  bookmarks: ["link"],
 };
 
 export const TRANSFER_KIND_LABELS: Record<string, string> = {
   planner: "Planner",
   notes: "Notes",
+  bookmarks: "Bookmarks",
 };
 
 export function truncateText(text: string, max: number): string {

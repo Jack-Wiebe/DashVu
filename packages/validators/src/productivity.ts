@@ -6,11 +6,17 @@ export const habitCadenceSchema = z.enum(["daily", "weekly"]);
 
 export const habitTargetPerWeekSchema = z.number().int().min(1).max(7);
 
+export const habitColorSchema = z
+  .string()
+  .regex(/^#[0-9a-f]{6}$/i, "Expected a hex color")
+  .nullable();
+
 export const habitCreateSchema = z
   .object({
     name: habitNameSchema,
     cadence: habitCadenceSchema,
     targetPerWeek: habitTargetPerWeekSchema.optional(),
+    color: habitColorSchema.optional(),
   })
   .refine((value) => value.cadence === "daily" || value.targetPerWeek !== undefined, {
     message: "Weekly habits need a target per week",
@@ -22,9 +28,17 @@ export const habitUpdateSchema = z.object({
   name: habitNameSchema.optional(),
   cadence: habitCadenceSchema.optional(),
   targetPerWeek: habitTargetPerWeekSchema.optional(),
+  color: habitColorSchema.optional(),
 });
 
 export const habitRemoveSchema = z.object({ id: z.string().min(1) });
+
+export const habitListSchema = z.object({
+  from: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+});
 
 export const habitCheckinToggleSchema = z.object({
   habitId: z.string().min(1),

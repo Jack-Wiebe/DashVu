@@ -106,6 +106,73 @@ export {
 } from "./notes";
 export type { NoteDoc, NoteDocNode, SlashCommandLike } from "./notes";
 export {
+  HABIT_HEATMAP_MIN_WEEKS,
+  HABIT_HEATMAP_MAX_WEEKS,
+  addDaysToKey,
+  weekdayIndex,
+  weekStartKey,
+  startOfCurrentWeek,
+  heatmapWeeksForWidth,
+  buildHabitHeatmap,
+  dailyHabitStreak,
+  weeklyHabitStreak,
+  currentWeekCount,
+  selectVisibleHabitIds,
+  HABIT_COLOR_PALETTE,
+  resolveHabitColor,
+  dailyBestStreak,
+  weeklyBestStreak,
+  habitBestStreak,
+  habitCompletionRate,
+  heatmapMonthLabels,
+} from "./habits";
+export type { HabitCadence, HeatmapDay, HeatmapWeek, HeatmapMonthLabel } from "./habits";
+export {
+  DEFAULT_WORK_MIN,
+  DEFAULT_BREAK_MIN,
+  focusModeDurationMs,
+  parseFocusTimerSettings,
+  formatFocusMs,
+  startFocusTimer,
+  pauseFocusTimer,
+  resetFocusTimer,
+  completeFocusSegment,
+  tickFocusTimer,
+} from "./focus-timer";
+export type { FocusTimerStatus, FocusTimerMode, FocusTimerState } from "./focus-timer";
+export {
+  daysUntilDateKey,
+  formatCountdown,
+  formatCountdownDate,
+  validCountdownDateKey,
+} from "./countdown";
+export type { CountdownItem } from "./countdown";
+export {
+  WORLD_CITIES,
+  cityLabel,
+  worldCityById,
+  filterWorldCities,
+  hoursInTimeZone,
+  clockBandForHour,
+  worldClockBand,
+  formatWorldClockTime,
+  formatWorldClockDay,
+  localTimeZone,
+} from "./world-clock";
+export type { WorldCity, WorldClockBand } from "./world-clock";
+export {
+  normalizeBookmarkUrl,
+  bookmarkTitleFromUrl,
+  faviconUrlFor,
+  isPrivateIp,
+  isBlockedBookmarkHostname,
+  decodeHtmlEntities,
+  extractBookmarkTitle,
+  extractFaviconUrl,
+  parseBookmarksHtml,
+} from "./bookmarks";
+export type { ImportedBookmark } from "./bookmarks";
+export {
   TRANSFER_LIMITS,
   TRANSFER_RECEIVER_CAPABILITIES,
   TRANSFER_KIND_LABELS,

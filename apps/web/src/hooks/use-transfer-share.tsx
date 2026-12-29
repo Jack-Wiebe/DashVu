@@ -27,6 +27,8 @@ export function useTransferShare(
   const plannerRemoveMany = trpc.planner.removeMany.useMutation();
   const notesReceive = trpc.notes.receive.useMutation();
   const notesRemoveSection = trpc.notes.removeSection.useMutation();
+  const bookmarksCreate = trpc.bookmarks.create.useMutation();
+  const bookmarksRemove = trpc.bookmarks.remove.useMutation();
 
   const targets = useMemo(
     () =>
@@ -47,6 +49,7 @@ export function useTransferShare(
   const invalidateNotes = async () => {
     await Promise.all([utils.notes.pages.invalidate(), utils.notes.listSections.invalidate()]);
   };
+  const invalidateBookmarks = () => utils.bookmarks.list.invalidate();
 
   const openReceiverInbox = (target: TransferTarget, inboxPageId: string) => {
     const widget = widgets.find((entry) => entry.id === target.widgetId);
@@ -102,6 +105,18 @@ export function useTransferShare(
           await invalidateNotes();
         };
         open = () => openReceiverInbox(target, received.inboxPageId);
+      } else if (target.kind === "bookmarks") {
+        if (!activePayload.url) return;
+        const created = await bookmarksCreate.mutateAsync({
+          groupId: target.groupId,
+          url: activePayload.url,
+          ...(activePayload.title ? { title: activePayload.title } : {}),
+        });
+        await invalidateBookmarks();
+        undo = async () => {
+          await bookmarksRemove.mutateAsync({ id: created.id });
+          await invalidateBookmarks();
+        };
       } else {
         return;
       }

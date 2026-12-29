@@ -43,8 +43,8 @@ plan) when they land. Keep this file truthful: remove checks that no longer appl
 
 ## Content expansion — Batch 2 (Productivity + sharing)
 
-Run `pnpm --filter @dashvu/db db:migrate` (includes `0015` tables and `0016` notes rework that wipes old notes)
-before smoking.
+Run `pnpm --filter @dashvu/db db:migrate` (includes `0015` tables, `0016` notes rework that wipes old
+notes, and `0017` adding `habit.color` + `bookmark.faviconUrl`) before smoking.
 
 1. **Notes tab** (add a Notes widget):
    - Opens with one empty **Page 1** and an Empty state; “Add section” focuses a new TipTap editor
@@ -77,3 +77,39 @@ before smoking.
    restores the original instance's data.
 4. **Search placement**: Weather search near the bottom of the widget shows results above the field;
    Map search near the top still drops below; Esc/outside click dismiss.
+5. **Habits**:
+   - **Today tab**: daily progress bar (`X of Y done`), large one-tap check circles, streak/weekly
+     progress, clickable last-7-days dot strip (today ringed, past days toggle, reload preserves).
+   - **Streaks tab**: vertical list of large colored rings with oversized streak numerals; tapping
+     a ring toggles today and fills with the habit color; weekly habits show week progress.
+   - **History tab**: Daily/Weekly filter toggles + multi-select checkbox habit picker; grouped Daily
+     and Weekly sections show read-only GitHub-style grids (weekday + month labels, today ring,
+     habit-colored cells, hover date titles) with Current / Best / 30-day (or 4-week) stats; cells
+     do not toggle check-ins. Heatmaps adapt 10–26 weeks.
+   - **Manage view**: Add/Manage replaces the tab body with Back header + add/edit form (name,
+     cadence/target, color swatches/custom picker/auto), all-habits visibility list (unset = all;
+     first uncheck materializes this widget's subset), and delete with "Delete everywhere?" confirm.
+   - Deterministic colors apply when no color stored; chosen color persists after reload; other
+     unconfigured Habits widgets still show all user habits and share check-in history.
+6. **Focus timer**:
+   - Inline settings changes work/break minutes; Start requests notification permission and counts
+     down; Pause/Resume/Reset work; reload while running resumes from `endsAt`.
+   - Work completion chimes + toasts/notifies and switches to Break idle waiting for Start; break
+     completion switches to Work idle (no auto-start).
+7. **Countdown**: add/edit/remove up to 8 label+date cards inline; cards show days left/Today/days
+   ago and dates; reload preserves cards.
+8. **World clock**: local timezone row always present; `SearchCombobox` filters cities, excludes
+   selected/local, adds up to 12; remove city works; 12h/24h toggle persists; day/night shading
+   follows each timezone and times update live.
+9. **Bookmarks (speed dial)**:
+   - Tiles render in a responsive grid; single-URL add without title fetches server title and
+     discovered favicon (`apple-touch-icon`/`icon`); icons load through `/api/bookmark-icon?id=…`
+     (stored favicon → `/favicon.ico` → lazy metadata discovery → globe fallback) so sites with
+     redirect/CORP-blocked icons (e.g. Gmail) still show an icon; unauthenticated icon URL returns 404.
+   - Duplicate URL rejected; kebab Edit updates title/URL and Delete removes; drag handle reorders
+     tiles (disabled while filtering) and persists after reload.
+   - Filter input narrows tiles; Enter opens the first filtered bookmark in a new tab.
+   - Import button uploads a browser bookmarks HTML export (Chrome/Edge/Firefox/Google Bookmarks):
+     shows progress, creates links sequentially with titles from the file, skips duplicates/invalid,
+     and reports created/skipped/failed counts.
+   - Private/localhost URL does not fetch metadata server-side (hostname fallback title).

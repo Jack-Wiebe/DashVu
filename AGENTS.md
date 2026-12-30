@@ -99,7 +99,7 @@ Run a single app with a filter, e.g. `pnpm --filter @dashvu/web dev`.
 - Do not add comments unless they add real value. Client Components must declare `"use client"`.
 - **Widgets:** follow `WidgetConfig` (`apps/web/src/types/widget.ts`), render through
   `apps/web/src/components/Widget.tsx`, and register in `apps/web/src/lib/widget-registry.ts`
-  (`WIDGET_REGISTRY`: kind → `{ Type, Icon, defaultTitle, defaultSize, group }`). `Type` is a
+  (`WIDGET_REGISTRY`: kind → `{ Type, Icon, defaultTitle, group }`). `Type` is a
   lazy-loaded chunk; the kind enum lives in `@dashvu/validators` (`widgetKindSchema`). Widget `size`
   is a grid token (`WxH`, width 1–3, height 1–6) mapped to Tailwind col/row-span classes by
   `widgetSizeClasses` — never store raw Tailwind classes in DB; grid uses `auto-rows-[24rem]`.
@@ -111,7 +111,7 @@ Run a single app with a filter, e.g. `pnpm --filter @dashvu/web dev`.
 - **Dashboards/tabs:** multiple tabs per user; server layout bootstraps via
   `dashboard.bootstrap()` (`{ dashboards, activeId, active }`); client store
   `DashboardsProvider.tsx`; `setActive` persists `userPreferences.activeDashboardId`; first dashboard
-  seeds `DEFAULT_WIDGET_LAYOUT`. Tab management gated to edit mode; click always switches.
+  is created empty and named "Home". Tab management gated to edit mode; click always switches.
 - **Layout & instances:** client auto-saves placement via `dashboard.saveLayout`
   (`kind`/`size`/`position`/`groupId`) through a serial save queue. A `widgetGroup` is the widget
   **instance** (per user/kind: name, settings jsonb, content); a `widget` row is only a placement on

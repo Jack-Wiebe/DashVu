@@ -61,8 +61,8 @@ const Dashboard = () => {
           <p>No widgets yet.</p>
           <p>
             {editMode
-              ? 'Use "Add widget" in the top bar to build your dashboard.'
-              : 'Click "Edit layout" in the top bar to add widgets.'}
+              ? "Use Add widget to build your dashboard."
+              : "Click Edit to start adding widgets to your dashboard."}
           </p>
         </div>
       ) : mounted ? (

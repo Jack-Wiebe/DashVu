@@ -40,6 +40,15 @@ export type {
 } from "./maps";
 export { parseWidgetSize, widgetSize, isWidgetSize, normalizeWidgetSize } from "./widget-size";
 export type { WidgetSpan } from "./widget-size";
+export {
+  resizeFromPointer,
+  resizeFromKey,
+  resizePreviewSize,
+  resizeOutlineFromPointer,
+  maxResizeWidth,
+  resizeStartColumn,
+} from "./widget-resize";
+export type { WidgetResizeMetrics, WidgetResizeDelta, WidgetResizeOutline } from "./widget-resize";
 
 export {
   dailyIndexFromKey,

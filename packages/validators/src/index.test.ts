@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  DEFAULT_WIDGET_LAYOUT,
   instanceNameSchema,
   saveLayoutSchema,
   userPreferencesUpdateSchema,
@@ -171,22 +170,5 @@ describe("weather input schemas", () => {
     expect(weatherSearchInputSchema.parse({ query: "Paris" })).toEqual({ query: "Paris" });
     expect(() => weatherSearchInputSchema.parse({ query: "" })).toThrow();
     expect(() => weatherSearchInputSchema.parse({ query: "x".repeat(121) })).toThrow();
-  });
-});
-
-describe("DEFAULT_WIDGET_LAYOUT", () => {
-  it("only contains valid kinds, sizes, and titles", () => {
-    expect(DEFAULT_WIDGET_LAYOUT.length).toBeGreaterThan(0);
-    for (const entry of DEFAULT_WIDGET_LAYOUT) {
-      expect(() => widgetKindSchema.parse(entry.kind)).not.toThrow();
-      expect(() => widgetSizeSchema.parse(entry.size)).not.toThrow();
-      expect(entry.title.length).toBeGreaterThan(0);
-    }
-  });
-
-  it("has unique sequential positions starting at 0", () => {
-    const positions = DEFAULT_WIDGET_LAYOUT.map((entry) => entry.position);
-    expect(new Set(positions).size).toBe(positions.length);
-    expect([...positions].sort((a, b) => a - b)).toEqual(positions.map((_, index) => index));
   });
 });

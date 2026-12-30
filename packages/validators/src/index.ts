@@ -111,17 +111,6 @@ export const userPreferencesUpdateSchema = z.object({
 
 export type UserPreferencesUpdateInput = z.infer<typeof userPreferencesUpdateSchema>;
 
-export const DEFAULT_WIDGET_LAYOUT: Array<{
-  kind: WidgetKind;
-  title: string;
-  size: WidgetSize;
-  position: number;
-}> = [
-  { kind: "spotify", title: "Now Playing", size: "1w1h", position: 0 },
-  { kind: "gallery", title: "Gallery", size: "1w1h", position: 1 },
-  { kind: "calendar", title: "Calendar", size: "2w1h", position: 2 },
-];
-
 export const weatherCurrentInputSchema = z.object({
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),

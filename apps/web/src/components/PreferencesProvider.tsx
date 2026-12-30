@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { trpc } from "@/lib/trpc/client";
 import { DEFAULT_THEME, resolveTheme, THEMES } from "@/lib/themes";
@@ -10,6 +18,11 @@ interface PreferencesContextValue {
   setTheme: (theme: string) => void;
   reduceMotion: boolean;
   setReduceMotion: (value: boolean) => void;
+  quickStartDone: boolean;
+  markQuickStartDone: () => void;
+  quickStartOpen: boolean;
+  openQuickStart: () => void;
+  closeQuickStart: () => void;
 }
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
@@ -34,6 +47,9 @@ export function PreferencesProvider({
   const update = trpc.user.updatePreferences.useMutation();
   const [theme, setThemeState] = useState(initialTheme ?? DEFAULT_THEME);
   const [reduceMotion, setReduceMotionState] = useState(initialSettings?.reduceMotion === true);
+  const quickStartDoneRef = useRef(initialSettings?.quickStartDone === true);
+  const [quickStartDone, setQuickStartDone] = useState(initialSettings?.quickStartDone === true);
+  const [quickStartOpen, setQuickStartOpen] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -47,6 +63,16 @@ export function PreferencesProvider({
     document.documentElement.dataset.reduceMotion = reduceMotion ? "true" : "false";
   }, [reduceMotion]);
 
+  const markQuickStartDone = useCallback(() => {
+    if (quickStartDoneRef.current) return;
+    quickStartDoneRef.current = true;
+    setQuickStartDone(true);
+    update.mutate({ settings: { quickStartDone: true } });
+  }, [update]);
+
+  const openQuickStart = useCallback(() => setQuickStartOpen(true), []);
+  const closeQuickStart = useCallback(() => setQuickStartOpen(false), []);
+
   const value: PreferencesContextValue = {
     theme,
     setTheme: (next) => {
@@ -58,6 +84,11 @@ export function PreferencesProvider({
       setReduceMotionState(next);
       update.mutate({ settings: { reduceMotion: next } });
     },
+    quickStartDone,
+    markQuickStartDone,
+    quickStartOpen,
+    openQuickStart,
+    closeQuickStart,
   };
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;

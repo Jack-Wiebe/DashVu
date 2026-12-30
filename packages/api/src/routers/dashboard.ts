@@ -8,7 +8,6 @@ import {
   dashboardIdSchema,
   dashboardRenameSchema,
   dashboardReorderSchema,
-  DEFAULT_WIDGET_LAYOUT,
   saveLayoutSchema,
   widgetInstanceCreateSchema,
   widgetInstanceListSchema,
@@ -16,7 +15,7 @@ import {
   type WidgetKind,
 } from "@dashvu/validators";
 
-import { resolveGroupForKind, resolveWidgetGroupIds } from "../groups";
+import { resolveWidgetGroupIds } from "../groups";
 import { protectedProcedure, router } from "../trpc";
 
 function toWidget(row: {
@@ -89,20 +88,7 @@ async function ensureDashboard(userId: string) {
   } else {
     const [created] = await db.insert(dashboards).values({ userId, position: 0 }).returning();
 
-    if (created) {
-      const seeded = [];
-      for (const item of DEFAULT_WIDGET_LAYOUT) {
-        seeded.push({
-          dashboardId: created.id,
-          groupId: await resolveGroupForKind(userId, item.kind, item.title),
-          kind: item.kind,
-          size: item.size,
-          position: item.position,
-        });
-      }
-      await db.insert(widgets).values(seeded);
-      return created;
-    }
+    if (created) return created;
   }
 
   const [fallback] = await db

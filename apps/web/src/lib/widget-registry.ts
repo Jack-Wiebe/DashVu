@@ -36,7 +36,6 @@ interface RegistryEntry {
   Type: WidgetComponent;
   Icon?: ComponentType<LucideProps>;
   defaultTitle: string;
-  defaultSize: WidgetSize;
   group: WidgetGroup;
 }
 
@@ -50,7 +49,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/SpotifyWidget")),
     Icon: Icons.spotify,
     defaultTitle: "Now Playing",
-    defaultSize: "1w1h",
     group: "media",
   },
   gallery: {
@@ -58,7 +56,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/GalleryWidget")),
     Icon: Icons.gallery,
     defaultTitle: "Gallery",
-    defaultSize: "1w1h",
     group: "art",
   },
   calendar: {
@@ -66,7 +63,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/CalendarWidget")),
     Icon: Icons.calendar,
     defaultTitle: "Calendar",
-    defaultSize: "2w1h",
     group: "productivity",
   },
   weather: {
@@ -74,7 +70,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/WeatherWidget")),
     Icon: Icons.weather,
     defaultTitle: "Weather",
-    defaultSize: "2w1h",
     group: "data",
   },
   funPack: {
@@ -82,7 +77,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/FunPackWidget")),
     Icon: Icons.funPack,
     defaultTitle: "Daily Fun Pack",
-    defaultSize: "2w1h",
     group: "play",
   },
   planner: {
@@ -90,7 +84,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/PlannerWidget")),
     Icon: Icons.planner,
     defaultTitle: "Planner",
-    defaultSize: "2w1h",
     group: "productivity",
   },
   canvas: {
@@ -98,7 +91,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/GenerativeArtWidget")),
     Icon: Icons.canvas,
     defaultTitle: "Generative Art",
-    defaultSize: "2w1h",
     group: "art",
   },
   news: {
@@ -106,7 +98,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/NewsWidget")),
     Icon: Icons.news,
     defaultTitle: "News Briefing",
-    defaultSize: "2w1h",
     group: "feeds",
   },
   discover: {
@@ -114,7 +105,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/DiscoverWidget")),
     Icon: Icons.discover,
     defaultTitle: "Discover",
-    defaultSize: "2w1h",
     group: "art",
   },
   dictionary: {
@@ -122,7 +112,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/DictionaryWidget")),
     Icon: Icons.dictionary,
     defaultTitle: "Dictionary",
-    defaultSize: "2w1h",
     group: "feeds",
   },
   map: {
@@ -130,7 +119,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/MapWidget")),
     Icon: Icons.map,
     defaultTitle: "Map",
-    defaultSize: "2w1h",
     group: "tools",
   },
   calculator: {
@@ -138,7 +126,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/CalculatorWidget")),
     Icon: Icons.calculator,
     defaultTitle: "Calculator",
-    defaultSize: "1w1h",
     group: "tools",
   },
   wordGame: {
@@ -146,7 +133,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/WordGameWidget")),
     Icon: Icons.wordGame,
     defaultTitle: "Daily Word",
-    defaultSize: "2w2h",
     group: "play",
   },
   trivia: {
@@ -154,7 +140,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/TriviaWidget")),
     Icon: Icons.trivia,
     defaultTitle: "Trivia",
-    defaultSize: "2w2h",
     group: "play",
   },
   typingTest: {
@@ -162,7 +147,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/TypingTestWidget")),
     Icon: Icons.typingTest,
     defaultTitle: "Typing Test",
-    defaultSize: "2w2h",
     group: "play",
   },
   nonogram: {
@@ -170,7 +154,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/NonogramWidget")),
     Icon: Icons.nonogram,
     defaultTitle: "Mini Nonogram",
-    defaultSize: "1w2h",
     group: "play",
   },
   decisionWheel: {
@@ -178,7 +161,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/DecisionWheelWidget")),
     Icon: Icons.decisionWheel,
     defaultTitle: "Decision Wheel",
-    defaultSize: "1w2h",
     group: "play",
   },
   notes: {
@@ -186,7 +168,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/NotesWidget")),
     Icon: Icons.notes,
     defaultTitle: "Notes",
-    defaultSize: "2w1h",
     group: "productivity",
   },
   habits: {
@@ -194,7 +175,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/HabitsWidget")),
     Icon: Icons.habits,
     defaultTitle: "Habits",
-    defaultSize: "2w2h",
     group: "productivity",
   },
   focusTimer: {
@@ -202,7 +182,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/FocusTimerWidget")),
     Icon: Icons.focusTimer,
     defaultTitle: "Focus Timer",
-    defaultSize: "1w1h",
     group: "productivity",
   },
   countdown: {
@@ -210,7 +189,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/CountdownWidget")),
     Icon: Icons.countdown,
     defaultTitle: "Countdown",
-    defaultSize: "2w1h",
     group: "productivity",
   },
   worldClock: {
@@ -218,7 +196,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/WorldClockWidget")),
     Icon: Icons.worldClock,
     defaultTitle: "World Clock",
-    defaultSize: "1w1h",
     group: "productivity",
   },
   bookmarks: {
@@ -226,7 +203,6 @@ export const WIDGET_REGISTRY: Record<WidgetKind, RegistryEntry> = {
     Type: lazy(() => import("@/components/widgets/BookmarksWidget")),
     Icon: Icons.bookmarks,
     defaultTitle: "Bookmarks",
-    defaultSize: "2w1h",
     group: "productivity",
   },
 };
@@ -262,7 +238,7 @@ export function createWidget(kind: WidgetKind): WidgetConfig {
     id: crypto.randomUUID(),
     kind,
     title: definition.defaultTitle,
-    size: definition.defaultSize,
+    size: "1w1h",
     settings: null,
   };
 }

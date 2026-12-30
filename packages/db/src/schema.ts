@@ -77,7 +77,7 @@ export const dashboards = pgTable("dashboard", {
   userId: text("userId")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
-  name: text("name").notNull().default("My Dashboard"),
+  name: text("name").notNull().default("Home"),
   position: integer("position").notNull().default(0),
   createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
   updatedAt: timestamp("updatedAt", { mode: "date" }).notNull().defaultNow(),

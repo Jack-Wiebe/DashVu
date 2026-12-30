@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import type { WidgetSize } from "@dashvu/validators";
 import { ChevronDown, ChevronUp, GripVertical, Settings, Trash2 } from "lucide-react";
@@ -34,14 +33,13 @@ const SortableWidget = ({
   onSettingsChange,
 }: SortableWidgetProps) => {
   const { openWidgetSettings } = useSettings();
-  const [previewSize, setPreviewSize] = useState<WidgetSize | null>(null);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: widget.id,
   });
 
   return (
     <Widget
-      config={previewSize ? { ...widget, size: previewSize } : widget}
+      config={widget}
       innerRef={setNodeRef}
       pending={!widget.groupId}
       index={index}
@@ -51,7 +49,6 @@ const SortableWidget = ({
           <WidgetResizeHandle
             size={widget.size}
             disabled={saving}
-            onPreview={setPreviewSize}
             onResize={(size) => onResize(widget.id, size)}
           />
         ) : null

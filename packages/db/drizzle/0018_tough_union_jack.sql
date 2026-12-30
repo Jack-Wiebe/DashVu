@@ -1,0 +1,1 @@
+ALTER TABLE "dashboard" ALTER COLUMN "name" SET DEFAULT 'Home';

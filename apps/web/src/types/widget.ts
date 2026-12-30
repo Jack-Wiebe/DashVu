@@ -27,7 +27,6 @@ export interface WidgetDefinition {
   Type: ComponentType<WidgetComponentProps>;
   Icon?: ComponentType<LucideProps>;
   defaultTitle: string;
-  defaultSize: WidgetSize;
 }
 
 export default WidgetConfig;

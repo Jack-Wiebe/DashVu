@@ -380,7 +380,8 @@ const WidgetSettingsPanel = ({ widgetId }: { widgetId: string }) => {
 
 const AppSettingsPanel = () => {
   const { data: session } = useSession();
-  const { theme, setTheme, reduceMotion, setReduceMotion } = usePreferences();
+  const { close } = useSettings();
+  const { theme, setTheme, reduceMotion, setReduceMotion, openQuickStart } = usePreferences();
   const user = session?.user;
 
   return (
@@ -435,6 +436,28 @@ const AppSettingsPanel = () => {
             </span>
           </div>
           <Switch checked={reduceMotion} onCheckedChange={setReduceMotion} />
+        </div>
+      </Section>
+
+      <Section title="Guide">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-col">
+            <span className="text-xs font-medium text-foreground">Quick start tour</span>
+            <span className="text-xs text-muted-foreground">
+              Replay the five-step tour of DashVu.
+            </span>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              close();
+              openQuickStart();
+            }}
+          >
+            Quick start
+          </Button>
         </div>
       </Section>
     </div>

@@ -438,7 +438,7 @@ const EditToggle = () => {
       ) : (
         <>
           <Pencil className="mr-1 h-4 w-4" />
-          <span className="hidden sm:inline">Edit layout</span>
+          <span className="hidden sm:inline">Edit</span>
         </>
       )}
     </Button>

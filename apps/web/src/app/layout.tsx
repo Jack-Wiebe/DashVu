@@ -6,6 +6,7 @@ import NavBar from "@/components/NavBar";
 import { DashboardsProvider } from "@/components/DashboardsProvider";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
 import { SettingsProvider } from "@/components/SettingsDrawer";
+import QuickStartWizard from "@/components/QuickStartWizard";
 import { Toaster } from "@/components/ui/toaster";
 import { Inter } from "next/font/google";
 import "@/styles/globals.css";
@@ -49,6 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
                   <div className="container max-w-screen-2xl h-full">{children}</div>
 
+                  <QuickStartWizard />
                   <Toaster />
                 </SettingsProvider>
               </DashboardsProvider>

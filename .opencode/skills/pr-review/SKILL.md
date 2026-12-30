@@ -1,0 +1,17 @@
+---
+name: pr-review
+description: Review an incoming pull request for readiness against approved criteria and evidence, reporting Ready or Not ready with a per-criterion evidence table. Use when the user asks to review a PR, check PR readiness, or assess incoming changes; report only and never post, approve, merge, or modify source or Git.
+---
+
+# Pull request review
+
+This skill is a readiness assessment, not a PR interaction. Loading it is not approval to post, change source, approve, merge, or write files.
+
+In a fresh session, read the active handoff (control block, Plan and criteria, Decisions, and relevant Testing/Review evidence) instead of relying on prior chat; follow the `AGENTS.md` fresh-session resume procedure and report missing inputs or baseline drift. Recorded approvals are history; remain report-only unless the user approves a narrow write.
+
+1. Require the task title and approved acceptance criteria. Prefer the active handoff's Plan, Decisions, and Review areas when present; otherwise use the local tracker or approved Plan. If criteria are missing, ask with the question picker rather than inventing them. No planning ID is required.
+2. Review the committed PR diff in two passes: **Standards** (project conventions, maintainability, and sound design) and **Spec** (each approved criterion and its evidence). This local review is complete without any plugin. If `/code-review` is installed and the user approves, it may supplement the passes.
+3. Assess the complete evidence chain: relevant CI, tests, static analysis, commit messages, manual smoke results, and the handoff. Verify required Testing evidence: integration/E2E tests added or updated, or a documented exemption, plus full-suite commands/results. Missing required testing evidence is a gap that blocks readiness when required. Apply discovery-first static-analysis expectations using existing evidence only; do not execute tools or modify files. Inspect configured formatting/lint, type-checking, static-analysis, security/secret-scanning, and dependency/vulnerability tools plus the core categories. Record compact statuses (`passed`, `failed`, `not configured`, `not run`, `unverified`) with command/config references only, no raw logs. Failing configured checks or confirmed issues block readiness; configured checks with missing evidence block when required by the Plan; unconfigured core categories are recommendations.
+4. Report findings with severity and precise references, then give a verdict: **Ready** only when every approved criterion is met and all required evidence is present; **Not ready** otherwise, listing blockers and gaps. Include a per-criterion table with state `met`, `gap`, or `unverified` and the evidence or reference. Optionally add `Criteria coverage: X of Y` (criteria met with required evidence out of total criteria). This is a factual count, not a weighted score.
+5. Report only. Do not post comments, approve, request changes, merge, or modify source, tests, or Git. If the user asks to record PR-review findings, request approval to switch to Build mode for one narrow write and append a **PR review** round to the Review area of the active handoff. Completion waits until the user confirms all chosen review, including optional PR review, is done.
+6. After merge, suggest any local completion or tracker update for user confirmation; do not edit the tracker unless the user approves the write. Keep this review manual until its rubric has been validated.

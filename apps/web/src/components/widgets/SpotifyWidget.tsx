@@ -37,6 +37,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
+import { getDevicesPollInterval, getPlaybackPollInterval } from "./spotify-poll";
 
 type RepeatState = "off" | "context" | "track";
 
@@ -96,6 +97,18 @@ function useNow(active: boolean, intervalMs = 250) {
   return now;
 }
 
+function usePageVisible() {
+  const [visible, setVisible] = useState(
+    () => typeof document === "undefined" || document.visibilityState !== "hidden"
+  );
+  useEffect(() => {
+    const update = () => setVisible(document.visibilityState !== "hidden");
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
+  return visible;
+}
+
 const SpotifyWidget: React.FC<WidgetComponentProps> = ({ className }) => {
   const { data: session, status } = useSession();
   const hasSpotify = Boolean(session?.user.hasSpotify);
@@ -104,10 +117,20 @@ const SpotifyWidget: React.FC<WidgetComponentProps> = ({ className }) => {
   const [playbackStarting, setPlaybackStarting] = useState(false);
   const [devicesOpen, setDevicesOpen] = useState(false);
   const [deviceError, setDeviceError] = useState<string | null>(null);
+  const pageVisible = usePageVisible();
 
   const playback = trpc.spotify.getPlaybackState.useQuery(undefined, {
     enabled: hasSpotify,
-    refetchInterval: devicesOpen ? 5_000 : 10_000,
+    refetchInterval: (query) => {
+      const data = query.state.data;
+      return getPlaybackPollInterval({
+        visible: pageVisible,
+        isPlaying: data?.is_playing === true,
+        hasActiveDevice: Boolean(data?.device?.id),
+        devicesOpen,
+      });
+    },
+    refetchOnWindowFocus: true,
     retry: false,
   });
 
@@ -120,7 +143,7 @@ const SpotifyWidget: React.FC<WidgetComponentProps> = ({ className }) => {
     enabled: hasSpotify && devicesOpen,
     staleTime: 0,
     retry: false,
-    refetchInterval: devicesOpen ? 5_000 : false,
+    refetchInterval: getDevicesPollInterval({ visible: pageVisible, devicesOpen }),
   });
 
   const dataIsPlaying = playback.data?.is_playing ?? false;

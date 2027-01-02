@@ -49,7 +49,7 @@ for /_not-found`: `app-paths-manifest.json` comes out with only some entries (`/
   under serverless/multi-instance. Swap to Redis/KV via the existing documented seams (`fetchCached`,
   `rateLimit` signatures) once the deployment target is decided.
 - The bookmark icon route's 24h in-memory cache has the same per-instance limitation.
-- Playwright E2E is planned but not set up — see [`docs/testing.md`](./testing.md).
+- Playwright E2E is planned but not set up — tracked in [`planning/backlog.md`](../planning/backlog.md).
 
 ## Backlog / follow-ups
 

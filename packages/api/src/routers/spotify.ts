@@ -3,35 +3,10 @@ import { z } from "zod";
 import SpotifyWebApi from "spotify-web-api-node";
 import { db, userPreferences } from "@dashvu/db";
 import { getConnector } from "../connectors/registry";
+import { resolveContextName, type PlaybackContextInfo } from "../spotify-context";
 import { protectedProcedure, router } from "../trpc";
 
-type PlaybackContextInfo = { type: string; name: string } | null;
-
 const getApi = (userId: string) => getConnector("spotify").invoke(userId, undefined);
-
-async function resolveContextName(
-  api: SpotifyWebApi,
-  context: { uri?: string | null } | null | undefined
-): Promise<PlaybackContextInfo> {
-  const match = context?.uri?.match(/^spotify:([^:]+):(.+)$/);
-  if (!match) return null;
-  const [, type, id] = match;
-  try {
-    const name =
-      type === "playlist"
-        ? (await api.getPlaylist(id)).body.name
-        : type === "album"
-          ? (await api.getAlbum(id)).body.name
-          : type === "artist"
-            ? (await api.getArtist(id)).body.name
-            : type === "show"
-              ? (await api.getShow(id)).body.name
-              : null;
-    return name === null ? null : { type, name };
-  } catch {
-    return null;
-  }
-}
 
 async function rememberActiveDevice(userId: string, deviceId: string | null) {
   if (!deviceId) return;

@@ -1,8 +1,9 @@
 # Smoke checklist
 
 Manual verification run between commits while no automated E2E suite exists (see
-[`testing.md`](./testing.md) for the Playwright plan). Run the **baseline** after every step;
-steps add their own targeted checks on top.
+[`TESTING.md`](../TESTING.md) for testing guidelines and [`planning/backlog.md`](../planning/backlog.md)
+for the planned Playwright harness). Run the **baseline** after every step; steps add their own
+targeted checks on top.
 
 Commands used: `pnpm typecheck && pnpm lint && pnpm format:check` (T1), `pnpm test` (T2),
 `pnpm build` at phase gates (T3).

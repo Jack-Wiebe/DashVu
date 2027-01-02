@@ -75,7 +75,7 @@ Phase 3 (gallery storage). See [`AGENTS.md`](./AGENTS.md) for the detailed roadm
 
 - [`AGENTS.md`](./AGENTS.md) — contributor and AI-agent guide (conventions, security rules, roadmap).
 - [`CLAUDE.md`](./CLAUDE.md) — quick reference for Claude Code.
-- [`docs/testing.md`](./docs/testing.md) — Playwright E2E plan (planned, not yet implemented).
+- [`TESTING.md`](./TESTING.md) — testing guidelines, commands, and manual smoke-check rules.
 - [`docs/map.md`](./docs/map.md) — map widget working notes and known issues.
 
 ## License

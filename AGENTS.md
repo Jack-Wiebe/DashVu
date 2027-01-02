@@ -8,7 +8,7 @@ hard limits, and pointers. Detailed subsystem docs live in `docs/`.
 - [`docs/widgets.md`](docs/widgets.md) — per-widget behavior, auth/provider handling, Notes/sharing/transfer framework, Batch 2 widgets, connectors.
 - [`docs/roadmap.md`](docs/roadmap.md) — single source of truth for roadmap, locked decisions, remaining batches, deferred work.
 - [`docs/known-issues.md`](docs/known-issues.md) — setup notes, known quirks, follow-up backlog.
-- [`docs/testing.md`](docs/testing.md) — testing strategy / E2E plan.
+- [`TESTING.md`](TESTING.md) — testing guidelines, commands, and manual smoke-check rules.
 - [`docs/smoke-checklist.md`](docs/smoke-checklist.md) — manual smoke checklist per batch.
 - [`AGENT_SKILLS.md`](AGENT_SKILLS.md) / [`GLOSSARY.md`](GLOSSARY.md) — workflow skill index and terms; [`templates/`](templates/) — handoff/planning/ADR starters.
 

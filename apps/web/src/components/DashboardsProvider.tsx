@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { inferRouterOutputs } from "@trpc/server";
 import { useQueryClient } from "@tanstack/react-query";
 import { arrayMove } from "@dnd-kit/sortable";
@@ -9,6 +9,7 @@ import type { AppRouter } from "@dashvu/api";
 import type { WidgetKind, WidgetSize } from "@dashvu/validators";
 
 import { useToast } from "@/hooks/use-toast";
+import { removeScrollOffset } from "@/lib/dashboard-scroll";
 import { createSaveQueue } from "@/lib/layout-save-queue";
 import { trpc } from "@/lib/trpc/client";
 import { createWidget } from "@/lib/widget-registry";
@@ -137,6 +138,14 @@ export function DashboardsProvider({
   const active = activeQuery.data ?? null;
 
   const queueRef = useRef(createSaveQueue());
+  const pendingScrollCleanupRef = useRef<string[]>([]);
+  const [scrollCleanupVersion, setScrollCleanupVersion] = useState(0);
+
+  useEffect(() => {
+    if (pendingScrollCleanupRef.current.length === 0) return;
+    const ids = pendingScrollCleanupRef.current.splice(0);
+    for (const id of ids) removeScrollOffset(id);
+  }, [scrollCleanupVersion]);
 
   const persist = (next: DashboardWidget[]) => {
     if (!activeId) return Promise.resolve();
@@ -214,10 +223,13 @@ export function DashboardsProvider({
     },
     removeDashboard: async (id) => {
       await remove.mutateAsync({ id });
+      pendingScrollCleanupRef.current.push(id);
+      removeScrollOffset(id);
       if (id === activeId) {
         const next = dashboards.find((dashboard) => dashboard.id !== id);
         if (next) setActiveId(next.id);
       }
+      setScrollCleanupVersion((version) => version + 1);
     },
     reorderDashboards: (ids) => {
       utils.dashboard.list.setData(undefined, (prev) => {

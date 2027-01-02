@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { createCaller, createContext } from "@dashvu/api";
+import { shouldEnableAnalytics } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { DEFAULT_THEME, themeClassName } from "@/lib/themes";
 import NavBar from "@/components/NavBar";
@@ -57,6 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </PreferencesProvider>
           </TRPCProvider>
         </SessionProvider>
+        {shouldEnableAnalytics() ? <Analytics /> : null}
       </body>
     </html>
   );
